@@ -207,3 +207,23 @@
   #auth-modal .modal { max-width: 100%; }
   .account-who { max-width: 110px; }
 }
+
+/* ---- Bootstrap 3 站（lasazhaopin.com/daikuan）：槽位贴 navbar-header 右侧 ----
+ * 病象（2026-11-29 用户截图）：.logo 是 display:table 的块级元素独占一行，
+ * #account-slot 的 `margin-left:auto` 在块布局里等于 0 → 按钮掉到站名下方居中。
+ * 修法：navbar-header 已有 position:relative（style.css），槽位改绝对定位贴右、
+ * 与站名同一行垂直居中；窄屏给右侧汉堡按钮留出宽度。
+ * 选择器用 .navbar-header .account-slot（仅 Bootstrap 站命中，不影响其余八站）。 */
+.navbar-header .account-slot {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  margin: 0;
+  flex-wrap: nowrap;
+  z-index: 30;
+}
+@media (max-width: 767px) {
+  /* 窄屏：navbar-toggle（汉堡）浮在右侧，槽位右移避让 */
+  .navbar-header .account-slot { right: 56px; }
+}

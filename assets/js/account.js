@@ -90,22 +90,9 @@
     account_created: 'Account created.',
     signed_out: 'Signed out.',
 
-    /* 2026-11-28 验证码注册（两步） */
-    code_label: 'Verification code',
-    code_placeholder: '6-digit code from your email',
-    send_code: 'Send code',
-    code_sent: 'Code sent — check your inbox.',
-    code_resend_in: 'Resend in %ds',
-    err_email_required: 'Enter your email first, then request a code.',
-    err_code_required: 'Enter the 6-digit code we emailed you.',
+    /* 2026-11-29 取消验证码注册（S0 无 SMTP 凭证，回归密码直注册）：
+     * 验证码词条整体移除；保留注册/登录共用的通用错误词条。 */
     err_email_password_required: 'Email and password are required.',
-    err_cooldown: 'Please wait before requesting another code.',
-    err_email_limit: 'Too many codes requested for this email today. Try again tomorrow.',
-    err_ip_limit: 'Too many codes requested from this network today. Try again tomorrow.',
-    err_mail_unavailable: 'Email verification is temporarily unavailable. Please try again later.',
-    err_mail_failed: 'Could not send the email. Please retry in a minute.',
-    err_code_invalid: 'That code is not correct. Check the email and retry.',
-    err_code_expired: 'That code has expired. Request a new one.',
     err_site_taken: 'That email is already registered on this site. Sign in instead.',
 
     /* F5：按钮与提示一律由 `entitlement.next_action` 决定，前端不再自己判 isPro() 推文案。
@@ -152,21 +139,7 @@
     account_created: '注册成功。',
     signed_out: '已退出登录。',
 
-    code_label: '邮件验证码',
-    code_placeholder: '输入邮箱收到的 6 位验证码',
-    send_code: '发送验证码',
-    code_sent: '验证码已发送，请查收邮箱。',
-    code_resend_in: '%d 秒后可重发',
-    err_email_required: '请先填写邮箱，再获取验证码。',
-    err_code_required: '请输入邮箱收到的 6 位验证码。',
     err_email_password_required: '请填写邮箱和密码。',
-    err_cooldown: '请求太频繁，请稍后再获取验证码。',
-    err_email_limit: '该邮箱今天获取验证码次数已达上限，请明天再试。',
-    err_ip_limit: '当前网络今天获取验证码次数已达上限，请明天再试。',
-    err_mail_unavailable: '邮件验证通道暂时不可用，请稍后再试。',
-    err_mail_failed: '验证码发送失败，请一分钟后再试。',
-    err_code_invalid: '验证码不正确，请核对邮件后重试。',
-    err_code_expired: '验证码已过期，请重新获取。',
     err_site_taken: '该邮箱已在本站注册过，请直接登录。',
 
     ent_signup: '创建免费账号',
@@ -1343,115 +1316,10 @@
     if (submit) submit.textContent = isLogin ? TEXT.sign_in : TEXT.create_account;
     if (sw) sw.textContent = isLogin ? TEXT.auth_switch_to_register : TEXT.auth_switch_to_login;
     if (pw) pw.setAttribute('autocomplete', isLogin ? 'current-password' : 'new-password');
-    // 2026-11-28 验证码注册：注册模式注入"验证码 + 发码"行（DOM API 动态建，
-    // 不用 innerHTML——有 CSP 的站禁 innerHTML，禁不了 createElement）；
-    // 登录模式把该行藏起来（移除过标记的站不重复注入）。
-    if (isLogin) hideCodeRow();
-    else ensureCodeRow();
+    // 2026-11-29 取消验证码注册（S0 无 SMTP 凭证）：回归邮箱+密码直注册。
+    // register/start 端点与 EmailCodeService 保留在服务端（SMTP 配好后可整体恢复），
+    // 前端不再注入验证码行。
     setAuthError('');
-  }
-
-  /** 注册验证码行：email 之后、密码标签之前。所有站通用，标记缺失时由这里补齐。 */
-  function ensureCodeRow() {
-    const form = $('auth-form');
-    if (!form || $('auth-code-row')) return;
-    const pwInput = $('auth-password');
-    const pwLabel = form.querySelector('label[for="auth-password"]');
-    const anchor = pwLabel || pwInput;
-    if (!anchor) return;
-
-    const label = document.createElement('label');
-    label.setAttribute('for', 'auth-code');
-    label.id = 'auth-code-label';
-    label.textContent = TEXT.code_label;
-
-    const row = document.createElement('div');
-    row.id = 'auth-code-row';
-    row.style.display = 'flex';
-    row.style.gap = '8px';
-    row.style.alignItems = 'stretch';
-
-    const input = document.createElement('input');
-    input.type = 'text';
-    input.id = 'auth-code';
-    input.name = 'code';
-    input.inputMode = 'numeric';
-    input.maxLength = 6;
-    input.autocomplete = 'one-time-code';
-    input.placeholder = TEXT.code_placeholder;
-    input.required = true;
-    input.style.flex = '1 1 auto';
-    input.style.minWidth = '0';
-
-    const send = document.createElement('button');
-    send.type = 'button';
-    send.id = 'auth-send-code';
-    send.textContent = TEXT.send_code;
-    send.style.flex = '0 0 auto';
-    send.style.whiteSpace = 'nowrap';
-    send.addEventListener('click', function () { sendCode(); });
-
-    row.appendChild(input);
-    row.appendChild(send);
-    form.insertBefore(label, anchor);
-    form.insertBefore(row, anchor);
-  }
-
-  function hideCodeRow() {
-    const row = $('auth-code-row');
-    if (row) row.hidden = true;
-    const label = $('auth-code-label');
-    if (label) label.hidden = true;
-    const send = $('auth-send-code');
-    if (send) { send.disabled = false; send.textContent = TEXT.send_code; }
-    stopCodeTimer();
-  }
-
-  var codeTimer = null;
-
-  function stopCodeTimer() {
-    if (codeTimer !== null) { clearInterval(codeTimer); codeTimer = null; }
-    const send = $('auth-send-code');
-    if (send) send.disabled = false;
-  }
-
-  function startCodeCooldown(sec) {
-    const send = $('auth-send-code');
-    if (!send) return;
-    let left = Math.max(1, sec | 0);
-    send.disabled = true;
-    const tick = function () {
-      if (left <= 0) { stopCodeTimer(); if (send) send.textContent = TEXT.send_code; return; }
-      send.textContent = fmt(TEXT.code_resend_in, [left]);
-      left -= 1;
-    };
-    tick();
-    stopCodeTimer();
-    send.disabled = true;
-    codeTimer = setInterval(tick, 1000);
-  }
-
-  /** register/start：给邮箱发 6 位验证码。四道防刷闸在服务端。 */
-  async function sendCode() {
-    if (S.busy) return;
-    const email = ($('auth-email') || {}).value || '';
-    if (!email) { setAuthError(TEXT.err_email_required); return; }
-    const send = $('auth-send-code');
-    if (send) send.disabled = true;
-    S.busy = true;
-    const res = await req(api('account/register/start'), { body: { email: email } });
-    S.busy = false;
-    if (bizOk(res)) {
-      setAuthError('');
-      toast(TEXT.code_sent, 'ok');
-      startCodeCooldown((res.env && res.env.data && res.env.data.cooldown) || 60);
-      return;
-    }
-    // 失败时按服务端给的冷却秒数或默认 60 重新放行倒计时；网络类错误立即放行
-    const reason = res.env && res.env.msg ? String(res.env.msg) : '';
-    if (reason === 'cooldown') { startCodeCooldown(60); }
-    else { stopCodeTimer(); if (send) send.textContent = TEXT.send_code; }
-    setAuthError(authErrorText(res.status, res.env));
   }
 
   function setAuthError(msg) {
@@ -1466,14 +1334,6 @@
     // 注册日限（服务端闸二）：要如实说"这个网络今天注册太多了"，而不是含糊的"稍后再试"——
     // 前者用户知道该换网络或明天再来，后者只会让人反复点。
     if (env && env.code === 'SIGNUP_CAPPED') return 'Too many accounts were created from this network today. Try again tomorrow, or sign in if you already have one.';
-    // 验证码注册（2026-11-28）：新错误面按服务端 reason 映射，文案见 TEXT.err_*
-    if (reason === 'cooldown') return TEXT.err_cooldown;
-    if (reason === 'email_limit') return TEXT.err_email_limit;
-    if (reason === 'ip_limit') return TEXT.err_ip_limit;
-    if (reason === 'mail_unavailable') return TEXT.err_mail_unavailable;
-    if (reason === 'mail_failed') return TEXT.err_mail_failed;
-    if (reason === 'code_invalid') return TEXT.err_code_invalid;
-    if (reason === 'code_expired') return TEXT.err_code_expired;
     if (status === 409 || reason === 'email_taken') return TEXT.err_site_taken;
     if (status === 429 || reason === 'too_many_attempts') return 'Too many attempts. Please wait a few minutes.';
     if (reason === 'invalid_credentials') return 'Email or password is incorrect.';
@@ -1494,25 +1354,14 @@
       return;
     }
 
-    // 注册必须带邮箱验证码（2026-11-28）：没有码就不发请求——
-    // 服务端同样会拒（40002），提前拦省一次往返，也让漏注入验证码行的站有兜底提示。
-    let code = '';
-    if (S.authMode === 'register') {
-      code = (($('auth-code') || {}).value || '').trim();
-      if (!/^\d{6}$/.test(code)) {
-        setAuthError(TEXT.err_code_required);
-        return;
-      }
-    }
-
+    // 2026-11-29 取消验证码注册：注册只传 email+password（服务端在 SMTP
+    // 未配置时同样跳过验码闸，两端口径一致）。
     S.busy = true;
     const submit = $('auth-submit');
     if (submit) submit.disabled = true;
 
     const url = S.authMode === 'login' ? api('account/login') : api('account/register');
-    const body = S.authMode === 'login'
-      ? { email: email, password: password }
-      : { email: email, code: code, password: password };
+    const body = { email: email, password: password };
     const res = await req(url, { body: body });
 
     S.busy = false;
