@@ -96,3 +96,9 @@
   --ease: cubic-bezier(0.4, 0, 0.2, 1);
   --ease-out: cubic-bezier(0, 0, 0.2, 1);
 }
+
+/* === Account UI theme override === solar-pm-salary Tailwind 蓝 */
+/* 有 --color-primary=#2563eb + --bg-elevated，account-ui.css 自动接入 */
+:root {
+  --auth-surface: var(--bg-elevated, var(--color-surface-raised));
+}

@@ -51,6 +51,15 @@ const TIMEOUT_MS = 25000;
 const SDK_FILE = 'vr-solar-pm-salary.js';
 const SDK_CACHE = 'public, max-age=31536000, immutable';
 
+/* Account UI 统一层 —— 与 SDK 同模式：改 API 端 public/account/v3/ 一处，
+   九站自动生效。走 /bff/account-ui.css 和 /bff/account.js，前端 HTML 写
+   相对路径即可，与 SDK 的 /bff/js/vr-{site}.js 平级。 */
+const ACCOUNT_FILES = {
+  '/bff/account-ui.css': { upstream: '/account/v3/account-ui.css', mime: 'text/css; charset=utf-8' },
+  '/bff/account.js':     { upstream: '/account/v3/account.js',     mime: 'application/javascript; charset=utf-8' }
+};
+const ACCOUNT_CACHE = 'public, max-age=2592000, immutable';  // 30 天；?v= 版本号失效
+
 function pickCookies(headerValue) {
   if (!headerValue) return '';
   const out = [];
@@ -130,6 +139,51 @@ async function proxySdk(request, origin) {
   });
 }
 
+/* Same-origin static Account UI assets. Mirrors proxySdk — two exact filenames,
+   no user input reaches the upstream URL. */
+async function proxyAccount(request, origin, fileConfig) {
+  if (request.method !== 'GET') {
+    return new Response(null, {
+      status: 405,
+      headers: { Allow: 'GET', 'Cache-Control': 'no-store' }
+    });
+  }
+
+  const url = new URL(request.url);
+  const controller = new AbortController();
+  const timer = setTimeout(function () { controller.abort(); }, TIMEOUT_MS);
+
+  let upstream;
+  try {
+    upstream = await fetch(origin + fileConfig.upstream + url.search, {
+      method: 'GET',
+      headers: { 'X-Forwarded-Proto': 'https' },
+      redirect: 'manual',
+      signal: controller.signal
+    });
+  } catch (e) {
+    return new Response(null, { status: 504, headers: { 'Cache-Control': 'no-store' } });
+  } finally {
+    clearTimeout(timer);
+  }
+
+  if (upstream.status !== 200) {
+    return new Response(null, {
+      status: upstream.status,
+      headers: { 'Cache-Control': 'no-store' }
+    });
+  }
+
+  return new Response(upstream.body, {
+    status: 200,
+    headers: {
+      'Content-Type': fileConfig.mime,
+      'Cache-Control': ACCOUNT_CACHE,
+      'X-Content-Type-Options': 'nosniff'
+    }
+  });
+}
+
 /**
  * @param {Request} request
  * @param {string} [apiOrigin] upstream origin (override with the API_ORIGIN env var)
@@ -146,6 +200,11 @@ export async function proxyBff(request, apiOrigin) {
       return jsonError(404, 40001, 'endpoint not found');
     }
     return proxySdk(request, origin);
+  }
+
+  /* Account UI — two exact filenames, same-origin, same /bff/ prefix as SDK. */
+  if (ACCOUNT_FILES[url.pathname]) {
+    return proxyAccount(request, origin, ACCOUNT_FILES[url.pathname]);
   }
 
   const parts = url.pathname.split('/').filter(Boolean);
