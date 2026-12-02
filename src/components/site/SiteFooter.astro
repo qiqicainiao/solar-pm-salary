@@ -1,0 +1,34 @@
+---
+interface Props { variant?: 'index' | 'account' | 'standard' | 'none'; }
+const { variant = 'standard' } = Astro.props;
+---
+{variant === 'index' && (
+  <footer class="site-footer">
+    <div class="container">
+      <div>&copy; 2026 Solar PM Salary Benchmark. Estimates only. Contact: <a href="mailto:269715607@qq.com">269715607@qq.com</a></div>
+      <div><a href="/pricing">Pricing</a> · <a href="/terms">Terms</a> · <a href="/refund">Refunds</a> · <a href="/solar-pm-salary-privacy.html">Privacy Policy</a> · <a href="#" id="solar-consent-settings" rel="nofollow">Cookie settings</a></div>
+    </div>
+  </footer>
+)}
+{variant === 'account' && (
+  <footer class="site-footer">
+    <div class="container">
+      <div>&copy; 2026 Solar PM Salary Benchmark. Estimates only. Contact: <a href="mailto:269715607@qq.com">269715607@qq.com</a></div>
+      <div><a href="/">Calculator</a> · <a href="/pricing">Pricing</a> · <a href="/terms">Terms</a> · <a href="/refund">Refunds</a> · <a href="/solar-pm-salary-privacy.html">Privacy Policy</a></div>
+    </div>
+  </footer>
+)}
+{variant === 'standard' && (
+  <footer class="site-footer">
+    <div class="container">
+      <div>© 2026 Solar PM Salary Benchmark · <a href="mailto:269715607@qq.com">269715607@qq.com</a></div>
+      <div>
+        <a href="/">Calculator</a> ·
+        <a href="/pricing">Pricing</a> ·
+        <a href="/terms">Terms</a> ·
+        <a href="/refund">Refunds</a> ·
+        <a href="/solar-pm-salary-privacy">Privacy</a>
+      </div>
+    </div>
+  </footer>
+)}

@@ -1,40 +1,7 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Solar PM Salary Calculator — Pay by State & Certification</title>
-  <meta name="description" content="Solar Project Manager salary ranges (P25, median, P75) by U.S. state, experience, and certification — PMP, NABCEP, OSHA 30. Free 2026 benchmark calculator.">
-  <meta name="robots" content="index, follow">
-  <meta name="theme-color" content="#2563eb">
-  <link rel="canonical" href="https://solarpmlab.com/">
-  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
 
-  <!-- Open Graph -->
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Solar PM Salary Benchmark">
-  <meta property="og:title" content="Solar PM Salary Calculator — Pay by State & Certification">
-  <meta property="og:description" content="Solar Project Manager salary ranges (P25, median, P75) by U.S. state, years of experience, and certification. Free calculator — 2026 BLS + LCA benchmark.">
-  <meta property="og:url" content="https://solarpmlab.com/">
-  <meta property="og:image" content="https://solarpmlab.com/assets/og-image.png">
-
-  <!-- Twitter -->
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Solar PM Salary Calculator">
-  <meta name="twitter:description" content="Free 2026 salary benchmark for Solar Project Managers — P25 / Median / P75 by state, experience, and certification.">
-  <meta name="twitter:image" content="https://solarpmlab.com/assets/og-image.png">
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-  <link rel="stylesheet" href="assets/css/tokens.css?v=2.0.0">
-  <link rel="stylesheet" href="assets/css/base.css?v=2.0.0">
-  <link rel="stylesheet" href="assets/css/solar-pm-salary.css?v=2.2.0">
-  <script src="/bff/js/vr-solar-pm-salary.js?v=3.0.0" data-vr-site="solar-pm-salary" defer></script>
-
-  <!-- JSON-LD -->
-  <script type="application/ld+json">
+const jsonLd = `
   {
     "@context": "https://schema.org",
     "@graph": [
@@ -92,31 +59,46 @@
       }
     ]
   }
-  </script>
+  `;
+---
+<BaseLayout headerVariant="index" footerVariant="index" showConsent siteConfigJs apiJs appJs>
+  <Fragment slot="head">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Solar PM Salary Calculator — Pay by State & Certification</title>
+  <meta name="description" content="Solar Project Manager salary ranges (P25, median, P75) by U.S. state, experience, and certification — PMP, NABCEP, OSHA 30. Free 2026 benchmark calculator.">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="canonical" href="https://solarpmlab.com/">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Solar PM Salary Benchmark">
+  <Fragment set:html={'<meta property="og:title" content="Solar PM Salary Calculator — Pay by State & Certification">'} />
+  <meta property="og:description" content="Solar Project Manager salary ranges (P25, median, P75) by U.S. state, years of experience, and certification. Free calculator — 2026 BLS + LCA benchmark.">
+  <meta property="og:url" content="https://solarpmlab.com/">
+  <meta property="og:image" content="https://solarpmlab.com/assets/og-image.png">
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Solar PM Salary Calculator">
+  <meta name="twitter:description" content="Free 2026 salary benchmark for Solar Project Managers — P25 / Median / P75 by state, experience, and certification.">
+  <meta name="twitter:image" content="https://solarpmlab.com/assets/og-image.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="assets/css/tokens.css?v=2.0.0">
+  <link rel="stylesheet" href="assets/css/base.css?v=2.0.0">
+  <link rel="stylesheet" href="assets/css/solar-pm-salary.css?v=2.2.0">
+  <script is:inline src="/bff/js/vr-solar-pm-salary.js?v=3.0.0" data-vr-site="solar-pm-salary" defer></script>
+
+  <!-- JSON-LD -->
+  <script type="application/ld+json" set:html={jsonLd}></script>
 <link rel="stylesheet" href="/bff/account-ui.css?v=3.6.2">
-</head>
-<body>
-
-  <div id="consent-banner" class="consent-banner" role="dialog" aria-label="Cookie consent">
-    <div class="container">
-      <p>We use an anonymous page-visit count (no cookies, no cross-session identifiers). If you accept, we also record detailed usage data (tool duration, outcomes, error types) to improve the product.</p>
-      <div class="consent-buttons">
-        <button id="consent-accept" class="consent-accept" type="button">Accept</button>
-        <button id="consent-reject" class="consent-reject" type="button">Reject</button>
-      </div>
-    </div>
-  </div>
-
-  <header class="site-header">
-    <div class="container">
-      <div class="site-logo"><a href="/">Solar PM Salary</a></div>
-      <nav aria-label="Main navigation">
-        <a href="/pricing">Pricing</a>
-        <a href="/solar-pm-salary-privacy.html">Privacy</a>
-        <div class="account-slot" id="account-slot"></div>
-      </nav>
-    </div>
-  </header>
+  </Fragment>
 
   <main>
     <!-- Hero -->
@@ -224,40 +206,4 @@
 
     </section>
   </main>
-
-  <!-- Footer -->
-  <footer class="site-footer">
-    <div class="container">
-      <div>&copy; 2026 Solar PM Salary Benchmark. Estimates only. Contact: <a href="mailto:269715607@qq.com">269715607@qq.com</a></div>
-      <div><a href="/pricing">Pricing</a> · <a href="/terms">Terms</a> · <a href="/refund">Refunds</a> · <a href="/solar-pm-salary-privacy.html">Privacy Policy</a> · <a href="#" id="solar-consent-settings" rel="nofollow">Cookie settings</a></div>
-    </div>
-  </footer>
-
-  <!-- Toast -->
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
-
-  <!-- Account modal lives in the markup (not built by JS), so the CSP needs no innerHTML allowance. -->
-  <div class="modal-backdrop" id="auth-modal" hidden>
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="auth-title">
-      <button type="button" class="modal-close" id="auth-close" aria-label="Close">×</button>
-      <h3 id="auth-title">Sign in</h3>
-      <p class="modal-sub" id="auth-sub">Your checks and Pro plan are tied to this account.</p>
-      <form id="auth-form" novalidate>
-        <label for="auth-email">Email</label>
-        <input type="email" id="auth-email" name="email" required autocomplete="email" placeholder="you@company.com">
-        <label for="auth-password">Password</label>
-        <input type="password" id="auth-password" name="password" required minlength="8" autocomplete="current-password" placeholder="At least 8 characters">
-        <p class="auth-error" id="auth-error" role="alert" hidden></p>
-        <button type="submit" class="btn btn-primary" id="auth-submit">Sign in</button>
-      </form>
-      <p class="modal-switch"><button type="button" class="link-btn" id="auth-switch">New here? Create an account</button></p>
-    </div>
-  </div>
-
-  <script src="assets/js/_site_config.js?v=2.4.0"></script>
-  <script src="assets/js/api.js?v=2.0.0"></script>
-  <script src="assets/js/account-text.js?v=3.2.0"></script>
-  <script src="/bff/account.js?v=3.5.3" data-account-site="solar-pm-salary"></script>
-  <script src="assets/js/solar-pm-salary-app.js?v=2.4.1"></script>
-</body>
-</html>
+</BaseLayout>

@@ -1,6 +1,40 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const jsonLd = [
+  `
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "@id": "https://solarpmlab.com/#organization",
+    "name": "Solar PM Salary Benchmark",
+    "url": "https://solarpmlab.com/",
+    "logo": "https://solarpmlab.com/assets/logo.png"
+  }
+  `,
+  `
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://solarpmlab.com/" },
+      { "@type": "ListItem", "position": 2, "name": "Privacy Policy", "item": "https://solarpmlab.com/solar-pm-salary-privacy" }
+    ]
+  }
+  `,
+  `
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Solar PM Salary Benchmark Privacy Policy",
+    "url": "https://solarpmlab.com/solar-pm-salary-privacy",
+    "publisher": { "@id": "https://solarpmlab.com/#organization" }
+  }
+  `,
+];
+---
+<BaseLayout siteConfigJs>
+  <Fragment slot="head">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Privacy Policy | Solar PM Salary Benchmark</title>
@@ -32,49 +66,9 @@
   <link rel="stylesheet" href="assets/css/solar-pm-salary.css?v=2.2.0">
 
   <!-- Organization -->
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    "@id": "https://solarpmlab.com/#organization",
-    "name": "Solar PM Salary Benchmark",
-    "url": "https://solarpmlab.com/",
-    "logo": "https://solarpmlab.com/assets/logo.png"
-  }
-  </script>
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    "itemListElement": [
-      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://solarpmlab.com/" },
-      { "@type": "ListItem", "position": 2, "name": "Privacy Policy", "item": "https://solarpmlab.com/solar-pm-salary-privacy" }
-    ]
-  }
-  </script>
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "WebPage",
-    "name": "Solar PM Salary Benchmark Privacy Policy",
-    "url": "https://solarpmlab.com/solar-pm-salary-privacy",
-    "publisher": { "@id": "https://solarpmlab.com/#organization" }
-  }
-  </script>
+  {jsonLd.map((item) => <script type="application/ld+json" set:html={item}></script>)}
 <link rel="stylesheet" href="/bff/account-ui.css?v=3.6.2">
-</head>
-<body>
-  <header class="site-header">
-    <div class="container">
-      <div class="site-logo"><a href="/">Solar PM Salary</a></div>
-      <nav aria-label="Main navigation">
-        <a href="/">Salary Calculator</a>
-        <a href="/pricing">Pricing</a>
-        <a href="/refund">Refunds</a>
-        <div class="account-slot" id="account-slot"></div>
-      </nav>
-    </div>
-  </header>
+  </Fragment>
 
   <main class="container-narrow" style="padding-top:var(--space-12);padding-bottom:var(--space-16)">
     <h1 style="margin-bottom:var(--space-2)">Privacy Policy</h1>
@@ -111,41 +105,4 @@
       <p>For privacy questions, contact: <a href="mailto:269715607@qq.com">269715607@qq.com</a>.</p>
     </section>
   </main>
-
-  <footer class="site-footer">
-    <div class="container">
-      <div>© 2026 Solar PM Salary Benchmark · <a href="mailto:269715607@qq.com">269715607@qq.com</a></div>
-      <div>
-        <a href="/">Calculator</a> ·
-        <a href="/pricing">Pricing</a> ·
-        <a href="/terms">Terms</a> ·
-        <a href="/refund">Refunds</a> ·
-        <a href="/solar-pm-salary-privacy">Privacy</a>
-      </div>
-    </div>
-  </footer>
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
-
-  <!-- 登录弹层写在标记里（不由 JS 造），CSP 就不需要 innerHTML 许可。 -->
-  <div class="modal-backdrop" id="auth-modal" hidden>
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="auth-title">
-      <button type="button" class="modal-close" id="auth-close" aria-label="Close">×</button>
-      <h3 id="auth-title">Sign in</h3>
-      <p class="modal-sub" id="auth-sub">Your checks and Pro plan are tied to this account.</p>
-      <form id="auth-form" novalidate>
-        <label for="auth-email">Email</label>
-        <input type="email" id="auth-email" name="email" required autocomplete="email" placeholder="you@company.com">
-        <label for="auth-password">Password</label>
-        <input type="password" id="auth-password" name="password" required minlength="8" autocomplete="current-password" placeholder="At least 8 characters">
-        <p class="auth-error" id="auth-error" role="alert" hidden></p>
-        <button type="submit" class="btn btn-primary" id="auth-submit">Sign in</button>
-      </form>
-      <p class="modal-switch"><button type="button" class="link-btn" id="auth-switch">New here? Create an account</button></p>
-    </div>
-  </div>
-
-  <script src="assets/js/_site_config.js?v=2.4.0"></script>
-  <script src="assets/js/account-text.js?v=3.2.0"></script>
-  <script src="/bff/account.js?v=3.5.3" data-account-site="solar-pm-salary"></script>
-</body>
-</html>
+</BaseLayout>

@@ -1,0 +1,47 @@
+---
+import SiteHeader from '../components/site/SiteHeader.astro';
+import SiteFooter from '../components/site/SiteFooter.astro';
+import AuthModal from '../components/site/AuthModal.astro';
+import ConsentBanner from '../components/site/ConsentBanner.astro';
+import { ASSET_VERSIONS, ACCOUNT_SITE } from '../lib/site';
+
+interface Props {
+  dataPage?: 'account' | 'pricing';
+  headerVariant?: 'index' | 'account' | 'standard';
+  footerVariant?: 'index' | 'account' | 'standard' | 'none';
+  showConsent?: boolean;
+  siteConfigJs?: boolean;
+  apiJs?: boolean;
+  appJs?: boolean;
+}
+
+const {
+  dataPage,
+  headerVariant = 'standard',
+  footerVariant = 'standard',
+  showConsent = false,
+  siteConfigJs = false,
+  apiJs = false,
+  appJs = false,
+} = Astro.props;
+const v = ASSET_VERSIONS;
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <slot name="head" />
+</head>
+<body data-page={dataPage}>
+  {showConsent && <ConsentBanner />}
+  <SiteHeader variant={headerVariant} />
+  <slot />
+  <SiteFooter variant={footerVariant} />
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <AuthModal />
+  {siteConfigJs && <script is:inline src={`assets/js/_site_config.js?v=${v.siteConfigJs}`}></script>}
+  {apiJs && <script is:inline src={`assets/js/api.js?v=${v.apiJs}`}></script>}
+  <script is:inline src={`assets/js/account-text.js?v=${v.accountTextJs}`}></script>
+  <script is:inline src={`/bff/account.js?v=${v.accountJs}`} data-account-site={ACCOUNT_SITE}></script>
+  {appJs && <script is:inline src={`assets/js/solar-pm-salary-app.js?v=${v.appJs}`}></script>}
+</body>
+</html>

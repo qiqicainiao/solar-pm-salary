@@ -1,0 +1,31 @@
+---
+interface Props { variant?: 'index' | 'account' | 'standard'; }
+const { variant = 'standard' } = Astro.props;
+---
+<header class="site-header">
+  <div class="container">
+    <div class="site-logo"><a href="/">Solar PM Salary</a></div>
+    <nav aria-label="Main navigation">
+      {variant === 'index' && (
+        <>
+          <a href="/pricing">Pricing</a>
+          <a href="/solar-pm-salary-privacy.html">Privacy</a>
+        </>
+      )}
+      {variant === 'account' && (
+        <>
+          <a href="/">Calculator</a>
+          <a href="/pricing">Pricing</a>
+        </>
+      )}
+      {variant === 'standard' && (
+        <>
+          <a href="/">Salary Calculator</a>
+          <a href="/pricing">Pricing</a>
+          <a href="/refund">Refunds</a>
+        </>
+      )}
+      <div class="account-slot" id="account-slot"></div>
+    </nav>
+  </div>
+</header>
