@@ -196,6 +196,13 @@
         "VT": "Vermont", "VA": "Virginia", "WA": "Washington", "WV": "West Virginia",
         "WI": "Wisconsin", "WY": "Wyoming", "DC": "Washington D.C."
       },
+      metro: {
+        "austin": "Austin, TX", "california-bay": "San Francisco Bay, CA", "los-angeles": "Los Angeles, CA",
+        "san-diego": "San Diego, CA", "seattle": "Seattle, WA", "denver": "Denver, CO",
+        "phoenix": "Phoenix, AZ", "houston": "Houston, TX", "dallas": "Dallas, TX",
+        "chicago": "Chicago, IL", "new-york": "New York, NY", "boston": "Boston, MA",
+        "miami": "Miami, FL", "atlanta": "Atlanta, GA", "raleigh": "Raleigh, NC",
+      },
       experience_bucket: { "0-2": "0–2 years", "3-5": "3–5 years", "6plus": "6+ years" },
       certification: { "none": "No certification", "pmp": "PMP", "osha30": "OSHA 30", "electrical": "Electrical License", "nabcep": "NABCEP PVIP" },
       segment: { "all": "All segments", "utility": "Utility-scale", "commercial": "Commercial", "residential": "Residential", "storage": "Energy Storage", "wind": "Wind" }
@@ -216,6 +223,7 @@
 
     const stateArr = Object.keys(OPT_LABELS.state);
     fill("field-state", stateArr, OPT_LABELS.state, "US");
+    fill("field-metro", ["", ...Object.keys(OPT_LABELS.metro)], { "": "—", ...OPT_LABELS.metro }, "");
     fill("field-experience", CFG.ENUMS.experience_bucket, OPT_LABELS.experience_bucket, "3-5");
     fill("field-certification", CFG.ENUMS.certification, OPT_LABELS.certification, "none");
     fill("field-segment", CFG.ENUMS.segment, OPT_LABELS.segment, "all");
@@ -227,6 +235,74 @@
     initCustomSelect("field-segment", "cselect-segment", "Segment");
   }
 
+  // F2-7: 预填只认白名单参数；未知参数静默忽略；绝不触发查询。
+  function initPrefill() {
+    const note = document.getElementById("solar-prefill-note");
+    if (!note) return;
+
+    const params = new URLSearchParams(window.location.search);
+    const applied = [];
+    const context = [];
+
+    const setSelect = (selectId, value) => {
+      const sel = $(selectId);
+      if (!sel) return false;
+      const has = Array.prototype.some.call(sel.options, (opt) => opt.value === value);
+      if (!has) return false;
+      sel.value = value;
+      sel.dispatchEvent(new Event("change", { bubbles: true }));
+      return true;
+    };
+
+    // F2-7 白名单：city / yoe_band / role。长尾页 CTA 传的是蓝图的城市/年限/岗位标签，
+    // 必须映射到本工具真实枚举（州/都市圈、experience_bucket、segment），否则 12 个
+    // 长尾页的「Open calculator」点了等于没点，还会在提交时因默认 state=US 拿到 400。
+    const CITY = {
+      california: { state: "CA" },
+      austin: { state: "TX", metro: "austin" },
+    };
+    const ROLE = {
+      "project-manager": "all",
+      "construction-manager": "commercial",
+      "sales": "residential",
+      "energy-analyst": "all",
+    };
+    const cityKey = params.get("city");
+    if (cityKey && CITY[cityKey]) {
+      const target = CITY[cityKey];
+      if (setSelect("field-state", target.state)) applied.push("state set to " + target.state);
+      else context.push('city "' + cityKey + '" (state option missing)');
+      if (target.metro && setSelect("field-metro", target.metro)) applied.push("metro set to " + cityKey);
+    } else if (cityKey) {
+      context.push('city "' + cityKey + '" (not in whitelist)');
+    }
+
+    const yoe = params.get("yoe_band");
+    if (yoe === "2-5") {
+      if (setSelect("field-experience", "2-5")) applied.push("experience set to 2-5");
+      else if (setSelect("field-experience", "3-5")) applied.push("experience set to 3-5 (nearest band to 2-5)");
+      else context.push('years of experience "2-5" (no matching option)');
+    } else if (yoe && CFG.ENUMS.experience_bucket.indexOf(yoe) >= 0) {
+      if (setSelect("field-experience", yoe)) applied.push("experience set to " + yoe);
+    }
+
+    const role = params.get("role");
+    if (role && ROLE[role]) {
+      if (setSelect("field-segment", ROLE[role])) applied.push("segment set to " + ROLE[role] + ' (role "' + role + '")');
+      else context.push('role "' + role + '" (no matching segment option)');
+    } else if (role) {
+      context.push('role "' + role + '" (not in whitelist)');
+    }
+
+    if (!applied.length && !context.length) return;
+
+    const parts = applied.slice();
+    if (context.length) parts.push(context.join(", ") + " — shown here only, not applied");
+    note.textContent = "Prefilled from the link you opened: " + parts.join("; ") +
+      '. You can change these selections, then click "Check Salary" to run the lookup — nothing runs automatically.';
+    note.hidden = false;
+  }
+
   function initCertChips() {
     document.querySelectorAll(".cert-chip").forEach(chip => {
       chip.setAttribute("aria-pressed", String(chip.classList.contains("active")));
@@ -235,6 +311,16 @@
         chip.setAttribute("aria-pressed", String(active));
       });
     });
+  }
+
+  // 后端 STATES 白名单是 50 州 + DC（contract: 无 'US'）；引擎里 NC 系数 1.00 就是全国基线，
+  // mock 权威样例也用 NC 表示 national。首屏默认项是 "All U.S. (national benchmark)"，
+  // 若原样送 'US' 会被 SolarPmCheckController::enumParam 判 400，用户看到"完全不出结果"。
+  // 只在发往 /check 的 payload 边界映射，UI/埋点仍保留 'US' 语义。
+  const NATIONAL_STATE_CODE = "NC";
+
+  function apiStateCode(f) {
+    return f && f.state === "US" ? NATIONAL_STATE_CODE : (f ? f.state : null);
   }
 
   function collectForm() {
@@ -476,8 +562,110 @@
     attemptCount: 0,
     rateLimitReset: null,
     rateLimitTimer: null,
-    degradedCount: 0
+    degradedCount: 0,
+    currentSummary: null,
+    currentRawData: null
   };
+
+  // F3-4: 向专属组件暴露只读通道 + 历史读写。store 已由 store.js 挂 window.SolarStore，
+  // 这里不再重复暴露 store。getResult 只传聚合摘要（不含 premiums 明细原文）；
+  // cities / companies 原样透传（后端未来补字段即自动点亮，当前为空数组）。
+  const resultSubscribers = new Set();
+  const SOLAR_HISTORY_KEY = "solar-pm-salary_history";
+  const SOLAR_HISTORY_MAX = 5;
+  const SOLAR_HISTORY_SCHEMA = 1;
+
+  function formToQuery(f) {
+    if (!f) return null;
+    return {
+      state: f.state ? String(f.state) : null,
+      metro: f.metro ? String(f.metro) : null,
+      experience_bucket: f.experience_bucket ? String(f.experience_bucket) : null,
+      certification: f.certification ? String(f.certification) : null,
+      cert_stack: Array.isArray(f.cert_stack) ? f.cert_stack.map(String) : [],
+      segment: f.segment ? String(f.segment) : null
+    };
+  }
+  function solarResultSnapshot() {
+    const item = state.currentItem;
+    const f = state.currentForm;
+    const data = state.currentRawData || {};
+    const summary = state.currentSummary || data.summary || {};
+    const query = formToQuery(f);
+    if (!item) return { hasResult: false, query: query, cities: [], companies: [] };
+    return {
+      hasResult: true,
+      item: {
+        dimension: item.dimension ? String(item.dimension) : "",
+        p25: typeof item.p25 === "number" ? item.p25 : null,
+        median: typeof item.median === "number" ? item.median : null,
+        p75: typeof item.p75 === "number" ? item.p75 : null,
+        national_median: typeof item.national_median === "number" ? item.national_median : null,
+        confidence: typeof item.confidence === "number" ? item.confidence : null
+      },
+      summary: {
+        state_median: typeof summary.state_median === "number" ? summary.state_median : null,
+        national_median: typeof summary.national_median === "number" ? summary.national_median : null,
+        note: summary.note ? String(summary.note) : ""
+      },
+      cities: Array.isArray(data.cities) ? data.cities : [],
+      companies: Array.isArray(data.companies) ? data.companies : [],
+      query: query,
+      isMock: state.isMock === true
+    };
+  }
+  function notifyResultSubscribers() {
+    const snap = solarResultSnapshot();
+    resultSubscribers.forEach((cb) => { try { cb(snap); } catch (_) { /* 订阅者异常不影响主流程 */ } });
+  }
+
+  function loadSolarHistory() {
+    const S = window.SolarStore;
+    if (!S) return { schema_version: SOLAR_HISTORY_SCHEMA, entries: [] };
+    try {
+      const raw = S.get(SOLAR_HISTORY_KEY, null);
+      if (raw && typeof raw === "object" && raw.schema_version === SOLAR_HISTORY_SCHEMA && Array.isArray(raw.entries)) {
+        return raw;
+      }
+    } catch (_) { /* 降级空 */ }
+    return { schema_version: SOLAR_HISTORY_SCHEMA, entries: [] };
+  }
+  function sameQuery(a, b) {
+    if (!a || !b) return false;
+    return a.state === b.state && a.metro === b.metro && a.experience_bucket === b.experience_bucket &&
+      a.certification === b.certification && a.segment === b.segment &&
+      JSON.stringify(a.cert_stack || []) === JSON.stringify(b.cert_stack || []);
+  }
+  function appendSolarHistory(f, item) {
+    const S = window.SolarStore;
+    if (!S || !f || !item) return;
+    const query = formToQuery(f);
+    const result = {
+      p25: typeof item.p25 === "number" ? item.p25 : null,
+      median: typeof item.median === "number" ? item.median : null,
+      p75: typeof item.p75 === "number" ? item.p75 : null,
+      national_median: typeof item.national_median === "number" ? item.national_median : null
+    };
+    const store = loadSolarHistory();
+    const prev = store.entries[0];
+    // 与最新一条 query + median 完全相同则跳过，避免重复查询刷屏。
+    if (prev && sameQuery(prev.query, query) && prev.result && prev.result.median === result.median) return;
+    store.entries.unshift({ timestamp: Date.now(), query: query, result: result, isMock: state.isMock === true });
+    store.entries = store.entries.slice(0, SOLAR_HISTORY_MAX);
+    try { S.set(SOLAR_HISTORY_KEY, store); } catch (_) { /* 存储失败不影响主流程 */ }
+  }
+
+  try {
+    window.__solar = Object.freeze({
+      getResult: () => solarResultSnapshot(),
+      getCurrentItem: () => state.currentItem,
+      onResult: (cb) => {
+        if (typeof cb === "function") resultSubscribers.add(cb);
+        return () => resultSubscribers.delete(cb);
+      },
+      getHistory: () => loadSolarHistory()
+    });
+  } catch (_) { /* 非 window 上下文（SSR / 测试）静默降级 */ }
 
   function setView(next) { state.view = next; }
 
@@ -546,7 +734,7 @@
     setLoading(true);
 
     API.postCheck({
-      state: f.state,
+      state: apiStateCode(f),
       metro: f.metro || undefined,
       experience: f.experience_bucket,
       certification: f.certification,
@@ -586,8 +774,41 @@
     });
   }
 
+  // F3-0: 一次查询 + 收藏基准即当前方案（不存任何个人信息）。
+  function persistPlan(f, item) {
+    const S = window.SolarStore;
+    if (!S) return;
+    const prev = S.getPlanCurrent();
+    const favorites = prev && Array.isArray(prev.favorites) ? prev.favorites : [];
+    S.savePlanCurrent({
+      source: "salary_query",
+      query: {
+        state: f.state,
+        metro: f.metro || null,
+        experience_bucket: f.experience_bucket,
+        certification: f.certification,
+        cert_stack: f.cert_stack || null,
+        segment: f.segment
+      },
+      result: {
+        p25: item.p25,
+        median: item.median,
+        p75: item.p75,
+        national_median: item.national_median
+      },
+      favorites: favorites
+    });
+    S.trackPlanEvent("plan_save", {
+      site_id: "solar-pm-salary",
+      segment: f.segment,
+      experience_bucket: f.experience_bucket
+    });
+  }
+
   function renderResults(resp, f) {
     const data = resp.data || {};
+    state.currentRawData = data;
+    state.currentSummary = data.summary || null;
     const items = Array.isArray(data.items) ? data.items : [];
     const resultsEl = document.getElementById("results");
     resultsEl.innerHTML = "";
@@ -596,11 +817,15 @@
       state.currentItem = null;
       setView("empty");
       showEmptyState();
+      notifyResultSubscribers();
       return;
     }
 
     state.currentItem = items[0];
     const item = items[0];
+    persistPlan(f, item);
+    appendSolarHistory(f, item);
+    notifyResultSubscribers();
     setView("success");
 
     const rangeCard = document.createElement("section");
@@ -836,6 +1061,7 @@
     const errCode = String(resp.code || "INTERNAL");
     state.currentItem = null;
     state.isMock = false;
+    notifyResultSubscribers();
     showFallback(false);
     hideResults();
 
@@ -1008,6 +1234,7 @@
 
   window.addEventListener("load", () => {
     fillFormOptions();
+    initPrefill();
     initCertChips();
     initConsent();
     document.getElementById("salary-form").addEventListener("submit", onSubmit);

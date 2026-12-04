@@ -1,0 +1,73 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ToolHead from '../../components/content/ToolHead.astro';
+import Breadcrumb from '../../components/ui/Breadcrumb.astro';
+import Card from '../../components/ui/Card.astro';
+import Prose from '../../components/content/Prose.astro';
+
+export async function getStaticPaths() {
+  const toTagSlug = (tag: string) => tag.toLowerCase().replace(/\s+/g, '-');
+  const entries = await getCollection('tools', ({ data }) => !data.noindex);
+  const tags = new Map<string, { label: string; entries: typeof entries }>();
+  for (const entry of entries) {
+    for (const tag of entry.data.tags) {
+      const slug = toTagSlug(tag);
+      const bucket = tags.get(slug) ?? { label: tag, entries: [] };
+      bucket.entries.push(entry);
+      tags.set(slug, bucket);
+    }
+  }
+  return [...tags.entries()].map(([slug, bucket]) => ({
+    params: { tag: slug },
+    props: { tag: bucket.label, entries: bucket.entries },
+  }));
+}
+
+const { tag, entries } = Astro.props;
+const tagSlug = tag.toLowerCase().replace(/\s+/g, '-');
+const breadcrumb = [
+  { label: 'Home', href: '/' },
+  { label: 'Tools', href: '/tools' },
+  { label: tag },
+];
+---
+
+<BaseLayout siteConfigJs>
+  <Fragment slot="head">
+    <ToolHead
+      title={`${tag} — Solar PM Salary Benchmark`}
+      description={`Guides tagged ${tag} on solar project manager salaries.`}
+      path={`/tag/${tagSlug}`}
+      breadcrumb={breadcrumb}
+    />
+  </Fragment>
+
+  <main class="container">
+    <Prose>
+      <Breadcrumb items={breadcrumb} />
+      <h1>Tag: {tag}</h1>
+      <p>{entries.length} guide{entries.length === 1 ? '' : 's'} tagged “{tag}”.</p>
+      <div class="vr-grid">
+        {entries.map((entry) => (
+          <Card href={`/tools/${entry.id}`} title={entry.data.title}>
+            <p>{entry.data.description}</p>
+          </Card>
+        ))}
+      </div>
+      <p><a href="/tools">← All guides</a></p>
+    </Prose>
+  </main>
+</BaseLayout>
+
+<style>
+  .vr-grid {
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    margin-bottom: var(--space-6);
+  }
+  .vr-grid :global(p) {
+    margin: 0;
+  }
+</style>

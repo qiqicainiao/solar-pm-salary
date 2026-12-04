@@ -1,0 +1,44 @@
+---
+// Inline notice for info / warn / danger states.
+interface Props {
+  tone?: 'info' | 'warn' | 'danger';
+  title?: string;
+}
+
+const { tone = 'info', title } = Astro.props;
+---
+
+<div class={`vr-ui vr-notice vr-notice--${tone}`} role={tone === 'danger' ? 'alert' : 'status'}>
+  {title && <p class="vr-notice__title">{title}</p>}
+  <div class="vr-notice__body"><slot /></div>
+</div>
+
+<style>
+  .vr-notice {
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--border);
+    border-left-width: 4px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    line-height: 1.6;
+  }
+  .vr-notice--info {
+    border-left-color: var(--brand);
+  }
+  .vr-notice--warn {
+    border-left-color: var(--warn);
+  }
+  .vr-notice--danger {
+    border-left-color: var(--danger);
+  }
+  .vr-notice__title {
+    margin: 0 0 var(--space-1);
+    font-weight: 600;
+  }
+  .vr-notice__body > :global(:first-child) {
+    margin-top: 0;
+  }
+  .vr-notice__body > :global(:last-child) {
+    margin-bottom: 0;
+  }
+</style>

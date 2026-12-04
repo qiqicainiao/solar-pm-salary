@@ -1,0 +1,52 @@
+---
+// Citation block for data tables: source + scope + updated + version (all required).
+interface Props {
+  source: string;
+  scope: string;
+  updated: string;
+  version: string;
+  sourceLabel?: string;
+  lang?: 'en' | 'zh';
+}
+
+const {
+  source,
+  scope,
+  updated,
+  version,
+  sourceLabel,
+  lang = 'en',
+} = Astro.props;
+
+const labels =
+  lang === 'zh'
+    ? { source: '数据来源', scope: '统计口径', updated: '更新', version: '版本' }
+    : { source: 'Source', scope: 'Scope', updated: 'Updated', version: 'Version' };
+---
+
+<p class="vr-ui vr-cite">
+  <span>{labels.source}：<a href={source} rel="noopener">{sourceLabel ?? source}</a></span>
+  <span>{labels.scope}：{scope}</span>
+  <span>{labels.updated}：{updated}</span>
+  <span>{labels.version}：{version}</span>
+</p>
+
+<style>
+  .vr-cite {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+    margin: 0 0 var(--space-3);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--text-dim);
+  }
+  .vr-cite a {
+    color: var(--brand);
+    text-decoration: underline;
+  }
+  .vr-cite a:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+</style>

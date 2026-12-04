@@ -1,0 +1,79 @@
+---
+// F3-4：公司 Top30。后端当前不返回 companies[] → 诚实空态；后端补字段后自动点亮，无需改前端。
+---
+<section class="vr-ui company-salary-card" id="company-salary-card" aria-labelledby="company-salary-card-title">
+  <h2 id="company-salary-card-title" class="csc-title">Salary by company (Top 30)</h2>
+  <div id="company-salary-card-body" class="csc-body"></div>
+</section>
+
+<style>
+  .company-salary-card { margin-block: var(--space-8); }
+  .csc-title { margin: 0 0 var(--space-3); font-size: 1.25rem; }
+  :global(.csc-body) { min-height: 1px; }
+  :global(.csc-empty) { color: var(--text-dim); font-size: 0.875rem; padding: var(--space-4); border: 1px dashed var(--border); border-radius: var(--radius-sm); background: var(--surface); }
+  :global(.csc-grid) { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-3); }
+  :global(.csc-card) { border: 1px solid var(--border); border-radius: var(--radius-md); padding: var(--space-3) var(--space-4); background: var(--surface); }
+  :global(.csc-card__name) { font-weight: 600; font-size: 0.9375rem; color: var(--text); margin: 0 0 var(--space-1); }
+  :global(.csc-card__median) { font-size: 1.125rem; color: var(--brand-strong); font-weight: 700; }
+  :global(.csc-card__meta) { font-size: 0.75rem; color: var(--text-dim); margin-top: var(--space-1); }
+</style>
+
+<script>
+  import { formatUSD } from '../../lib/salary/salary-math';
+
+  interface Snap { hasResult?: boolean; companies?: any[]; }
+
+  function ready(cb: () => void) {
+    let n = 0;
+    const t = setInterval(() => {
+      n++;
+      if (document.readyState !== 'loading' && (window as any).__solar) {
+        clearInterval(t);
+        try { cb(); } catch { /* noop */ }
+      } else if (n > 40) clearInterval(t);
+    }, 50);
+  }
+  function bind() {
+    const api = (window as any).__solar;
+    if (!api) return;
+    const body = document.getElementById('company-salary-card-body');
+    if (!body) return;
+    const render = () => {
+      body.textContent = '';
+      let companies: any[] = [];
+      try { const snap: Snap = api.getResult(); companies = snap && Array.isArray(snap.companies) ? snap.companies : []; } catch { companies = []; }
+      if (!companies.length) {
+        const p = document.createElement('p');
+        p.className = 'csc-empty';
+        p.textContent = 'Company-level breakdown is not available for this benchmark yet.';
+        body.appendChild(p);
+        return;
+      }
+      const grid = document.createElement('div');
+      grid.className = 'csc-grid';
+      companies.slice(0, 30).forEach((c) => {
+        const card = document.createElement('div');
+        card.className = 'csc-card';
+        const name = document.createElement('div');
+        name.className = 'csc-card__name';
+        name.textContent = c.company ? String(c.company) : (c.name ? String(c.name) : '\u2014');
+        const med = document.createElement('div');
+        med.className = 'csc-card__median';
+        med.textContent = c.median != null ? formatUSD(c.median) : '\u2014';
+        card.appendChild(name);
+        card.appendChild(med);
+        if (c.p25 != null || c.p75 != null) {
+          const meta = document.createElement('div');
+          meta.className = 'csc-card__meta';
+          meta.textContent = 'P25 ' + (c.p25 != null ? formatUSD(c.p25) : '\u2014') + ' \u00b7 P75 ' + (c.p75 != null ? formatUSD(c.p75) : '\u2014');
+          card.appendChild(meta);
+        }
+        grid.appendChild(card);
+      });
+      body.appendChild(grid);
+    };
+    render();
+    if (api.onResult) api.onResult(() => render());
+  }
+  ready(bind);
+</script>

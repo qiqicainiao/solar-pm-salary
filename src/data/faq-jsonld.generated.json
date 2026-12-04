@@ -1,0 +1,223 @@
+{
+  "schema": "faq-page-jsonld.v1",
+  "source": "src/content/tools",
+  "generated_from": "visible markdown FAQ section",
+  "pages": {
+    "clean-energy-jobs-salary": [
+      {
+        "name": "Is clean energy pay higher than traditional energy?",
+        "text": "Not uniformly. Some oil and gas roles still pay above comparable clean energy roles, especially for field engineering. Clean energy tends to be competitive for project management, interconnection and storage specialists, where demand currently exceeds supply."
+      },
+      {
+        "name": "Do you need an engineering degree?",
+        "text": "For engineering and commissioning roles, usually yes. For project management, employers often accept a construction or trade background plus demonstrated delivery, and many prefer a PMP or equivalent."
+      },
+      {
+        "name": "Which track is growing fastest?",
+        "text": "EV charging infrastructure and battery storage are expanding from a smaller base, so their growth rates look high even when absolute hiring is smaller than solar. Solar remains the largest source of entry-level clean energy jobs."
+      },
+      {
+        "name": "Are these numbers total compensation?",
+        "text": "No. Every figure here is an estimated base salary. Bonuses, per diem, vehicle allowances and relocation are additional and vary by employer and project."
+      }
+    ],
+    "energy-analyst-salary": [
+      {
+        "name": "Is an energy analyst the same as a financial analyst?",
+        "text": "They overlap. Energy analysts apply financial and data skills to energy markets, while financial analysts may cover any industry. In solar and storage, the role often combines project finance, production modeling and market policy."
+      },
+      {
+        "name": "What degree do energy analysts need?",
+        "text": "Common backgrounds include economics, finance, engineering, environmental science and public policy. A quantitative major helps, but employers also hire candidates with strong modeling skills from other fields."
+      },
+      {
+        "name": "Can energy analysts work remotely?",
+        "text": "Partly. Modeling and reporting can be done remotely, but developer and utility roles often require office time for deal reviews and site or plant visits. Hybrid arrangements are common."
+      },
+      {
+        "name": "How fast can an energy analyst move up?",
+        "text": "With strong modeling ownership, a move from analyst to senior analyst often takes two to three years, and to associate or manager another two to three. Sector switches can slow the timeline because domain knowledge has to be rebuilt."
+      }
+    ],
+    "entry-level-solar-pm-salary": [
+      {
+        "name": "Do you need a degree to become a solar PM?",
+        "text": "No, but it helps for EPC and developer roles. Construction management, engineering and business degrees are common, while field experience and a proven project record can substitute in smaller companies."
+      },
+      {
+        "name": "Does an internship count as experience?",
+        "text": "It counts if you can describe what you delivered. A summer spent tracking submittals or supporting commissioning is real experience when you can name the project, the scope and the outcome."
+      },
+      {
+        "name": "Is NABCEP required for entry-level roles?",
+        "text": "Rarely required, often preferred. The PV Associate level is the practical starting point, and the full professional credential usually waits until you have documented installation experience."
+      },
+      {
+        "name": "Should you accept a lower salary to break in?",
+        "text": "Only with a written review date and a defined scope increase. A low start without a path becomes a low base that follows you into the next negotiation."
+      }
+    ],
+    "ev-charging-station-pm-salary": [
+      {
+        "name": "Is EV charging PM pay lower than solar PM pay?",
+        "text": "At the same experience level it is often slightly lower, because projects are smaller and the sector has a larger pool of construction managers entering it. Senior program roles at network operators and utilities can close the gap."
+      },
+      {
+        "name": "Do you need an electrical engineering degree?",
+        "text": "Not necessarily. Many PMs come from construction management, electrical contracting or utility coordination. Electrical literacy matters, but it can be built on the job."
+      },
+      {
+        "name": "How long does a typical site take?",
+        "text": "Timelines vary widely, largely because utility service upgrades can dominate. A site with adequate existing capacity can move quickly; a site needing a new transformer may wait months."
+      },
+      {
+        "name": "Are these figures total compensation?",
+        "text": "No. They are estimated base salaries. Bonuses, vehicle allowances and travel reimbursement are additional and vary by employer."
+      }
+    ],
+    "how-much-does-a-solar-pm-make": [
+      {
+        "name": "Does experience or a certification move pay more?",
+        "text": "Experience and project type move pay more than certificates do. A PMP or NABCEP credential helps clear a screening filter and can add a modest premium, but it rarely outweighs a move from residential work into utility-scale delivery."
+      },
+      {
+        "name": "Why is utility-scale pay higher?",
+        "text": "Utility-scale projects concentrate schedule risk, interconnection deadlines and contract penalties in one role, and they often require travel. Employers pay for that exposure and for the ability to manage larger subcontractor packages and reporting obligations."
+      },
+      {
+        "name": "Are these figures before or after bonus?",
+        "text": "Before. Every number on this page is base salary. Bonuses, per diem and vehicle allowances are additional and vary by employer, by project and by year."
+      },
+      {
+        "name": "How current is the data?",
+        "text": "The estimates reflect the latest available occupational release and are reviewed quarterly. Salary markets move with the project pipeline, so re-check local postings before you negotiate rather than relying on a single snapshot."
+      }
+    ],
+    "residential-solar-sales-salary": [
+      {
+        "name": "Is residential solar sales salary mostly commission?",
+        "text": "Yes for most companies. Base pay is usually modest, and the majority of income comes from commission on closed deals. Straight-commission roles exist and carry higher rates but more risk."
+      },
+      {
+        "name": "How much can a solar sales rep make in the first year?",
+        "text": "An estimated $50,000 to $75,000 is common during ramp-up, with stronger reps in high-rate markets reaching six figures. First-year income depends heavily on lead source and how quickly the rep learns financing."
+      },
+      {
+        "name": "Do solar sales reps get benefits?",
+        "text": "It varies. Larger companies often offer health insurance, a 401(k) and vehicle or phone allowances, while smaller dealers may offer commission only. Ask before comparing offers."
+      },
+      {
+        "name": "Why do commissions get charged back?",
+        "text": "Chargebacks protect the company when a contract cancels, fails inspection or is never installed. The rep's commission is reduced or reversed, so the chargeback policy is as important as the commission rate."
+      }
+    ],
+    "solar-construction-manager-salary": [
+      {
+        "name": "Is a solar construction manager paid more than a project manager?",
+        "text": "Not automatically. On utility-scale EPC work the construction manager often earns more base salary because schedule risk sits in the field. On developer-side roles the project manager may earn more through budget authority and annual bonus. Compare the actual scope, not the title."
+      },
+      {
+        "name": "Do you need a degree to become a solar construction manager?",
+        "text": "A degree helps for large EPC and developer roles, but field experience, safety records and scheduling skill carry more weight in hiring. Many managers move up from superintendent, electrical foreman or assistant project manager roles."
+      },
+      {
+        "name": "Does utility-scale experience raise pay?",
+        "text": "Yes, generally. Utility-scale sites combine larger crews, interconnection deadlines, storage scope and travel, and employers pay for that combination. Moving from residential to utility-scale is usually worth more than adding another certificate."
+      },
+      {
+        "name": "Are these figures base salary only?",
+        "text": "Yes. Every range on this page describes estimated base salary. Bonuses, per diem, vehicle allowances and rotation premiums are additional and vary by employer and project."
+      }
+    ],
+    "solar-pm-salary-california": [
+      {
+        "name": "Is the state median the same as the Bay Area median?",
+        "text": "No. The state figure blends high-cost and lower-cost metros. Bay Area roles typically sit above it, while inland markets often sit near or slightly below it."
+      },
+      {
+        "name": "Are these numbers base salary only?",
+        "text": "Yes. Bonuses, vehicle allowances and per diem are additional and vary by employer and project."
+      },
+      {
+        "name": "Is a NABCEP credential worth it in California?",
+        "text": "It helps with solar-specific screening and can support a modest premium, but project type and delivered scope usually matter more for salary."
+      },
+      {
+        "name": "Should I move to California for the pay?",
+        "text": "Only after comparing housing, taxes and travel. A higher base can be offset by living costs, and some employers set pay to the local market rather than to the state median."
+      }
+    ],
+    "solar-pm-salary-negotiation": [
+      {
+        "name": "Is it worth negotiating an entry-level solar PM offer?",
+        "text": "Yes, but the room is smaller. Ask for a clear review date and a defined travel allowance rather than a large base jump, and confirm what the first-year bonus actually pays."
+      },
+      {
+        "name": "Can you negotiate a bonus that has not paid yet?",
+        "text": "You can negotiate its terms. Ask for a guaranteed minimum in year one, a written payout formula and a proration rule for the month you join, then compare that with a higher base."
+      },
+      {
+        "name": "Should you tell an employer your current salary?",
+        "text": "You are not required to in most states, and it is usually better to give a range for the role you want. Anchoring on your current base can cap the offer before the scope discussion begins."
+      },
+      {
+        "name": "What if the offer already sits above the benchmark?",
+        "text": "Say so and accept quickly, but still confirm the bonus history, the travel expectations and the review date. An above-market base can still come with unpaid travel that reduces its real value."
+      }
+    ],
+    "solar-pm-salary-outlook": [
+      {
+        "name": "Will solar PM pay grow faster than inflation?",
+        "text": "It may, but not automatically. Senior utility-scale and storage roles face the strongest scarcity, while entry and residential roles are more exposed to financing cycles. Growth depends on the scenario that unfolds."
+      },
+      {
+        "name": "Is utility-scale or residential more exposed to rate changes?",
+        "text": "Utility-scale is more exposed because it depends on project finance and long-term contracts. Residential work follows consumer credit and moves on a different, often shorter cycle."
+      },
+      {
+        "name": "Does storage growth help project managers?",
+        "text": "Yes. Storage adds scope to existing solar projects and creates standalone construction work, both of which need managers who understand commissioning and grid integration."
+      },
+      {
+        "name": "Should you specialize now for 2030?",
+        "text": "Specialize in a skill that survives scenarios, such as interconnection or storage, rather than in a single incentive program. A narrow policy bet is more fragile than a transferable delivery skill."
+      }
+    ],
+    "solar-project-manager-salary-austin": [
+      {
+        "name": "Is the estimate a guaranteed salary?",
+        "text": "No. These are estimates built from public occupational data and local market patterns, and they should be used as a negotiation reference rather than as an offer."
+      },
+      {
+        "name": "Does a NABCEP certification raise pay?",
+        "text": "It is commonly listed as preferred for solar-specific roles and is associated with a modest premium. The effect is smaller than moving from residential to utility-scale work."
+      },
+      {
+        "name": "Do remote roles pay the same?",
+        "text": "Fully remote project management is uncommon in solar construction. Hybrid roles may pay close to the local market, but travel expectations usually increase."
+      },
+      {
+        "name": "Does Texas have a state income tax?",
+        "text": "No, Texas has no state income tax, which is one reason a Texas base can stretch further than the same number in California. Property taxes and insurance can offset part of that advantage, so compare total costs rather than tax alone."
+      }
+    ],
+    "wind-energy-pm-salary": [
+      {
+        "name": "Is wind PM pay always higher than solar PM pay?",
+        "text": "No. At the same employer type and project scale, wind usually carries a modest premium, but a senior solar PM at a large developer can out-earn a junior wind PM at a small contractor. Scope and segment matter more than the sector label."
+      },
+      {
+        "name": "Do you need wind-specific experience to enter the field?",
+        "text": "Not always. Heavy civil, transmission and utility-scale solar backgrounds transfer well, because the core skills are scheduling, logistics and contract management. Wind-specific knowledge can be learned on the first project."
+      },
+      {
+        "name": "How much travel is typical?",
+        "text": "Utility-scale wind PMs often spend most of the build season near the site, which may be hours from the nearest city. Rotation schedules vary, and travel treatment should be confirmed in writing before you accept."
+      },
+      {
+        "name": "Are these figures total compensation?",
+        "text": "No. The figures are estimated base salaries. Bonuses, per diem and rotation premiums are additional and vary widely by employer and location."
+      }
+    ]
+  }
+}

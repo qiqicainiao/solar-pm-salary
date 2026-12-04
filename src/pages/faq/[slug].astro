@@ -1,0 +1,158 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ToolHead from '../../components/content/ToolHead.astro';
+import Breadcrumb from '../../components/ui/Breadcrumb.astro';
+import Card from '../../components/ui/Card.astro';
+import CiteBlock from '../../components/ui/CiteBlock.astro';
+import Prose from '../../components/content/Prose.astro';
+import { CANONICAL_ORIGIN } from '../../lib/site';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('faq', ({ data }) => !data.noindex);
+  return entries.map((entry) => {
+    if (entry.data.slug !== entry.id) {
+      throw new Error(`[faq] slug mismatch: "${entry.id}.md" declares slug "${entry.data.slug}"`);
+    }
+    return { params: { slug: entry.id }, props: { entry } };
+  });
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const allTools = await getCollection('tools', ({ data }) => !data.noindex);
+const relatedTools = entry.data.related
+  .map((slug) => allTools.find((tool) => tool.id === slug))
+  .filter((tool) => Boolean(tool));
+
+const { title, description, questions, prefill, sources, datePublished, dateModified, authorName, category } = entry.data;
+const path = `/faq/${entry.id}`;
+const prefillQuery = prefill
+  .map((item) => `${encodeURIComponent(item.key)}=${encodeURIComponent(item.value)}`)
+  .join('&');
+const ctaHref = prefillQuery ? `/?${prefillQuery}` : '/';
+
+const CATEGORY_LABELS: Record<string, string> = {
+  roles: 'Role and scope',
+  salary: 'Pay and offers',
+  career: 'Career path',
+  location: 'Locations',
+  tool: 'Using the calculator',
+};
+
+const breadcrumb = [
+  { label: 'Home', href: '/' },
+  { label: 'FAQ', href: '/faq' },
+  { label: title },
+];
+
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  name: title,
+  description,
+  url: `${CANONICAL_ORIGIN}${path}`,
+  inLanguage: 'en',
+  mainEntity: questions.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: { '@type': 'Answer', text: item.a },
+  })),
+};
+---
+
+<BaseLayout siteConfigJs>
+  <Fragment slot="head">
+    <ToolHead
+      title={`${title} — Solar PM Salary Benchmark`}
+      description={description}
+      path={path}
+      breadcrumb={breadcrumb}
+      pageType="article"
+      datePublished={datePublished}
+      dateModified={dateModified}
+      authorName={authorName}
+      citations={sources.map((s) => ({ label: s.label, url: s.url }))}
+    />
+    <script type="application/ld+json" set:html={JSON.stringify(faqJsonLd, null, 2)} />
+  </Fragment>
+
+  <main class="container">
+    <Prose narrow>
+      <Breadcrumb items={breadcrumb} />
+      <h1>{title}</h1>
+      <p>{description}</p>
+
+      <aside class="vr-cta">
+        <p class="vr-cta__text">Recalculate with your own role, city, and experience band.</p>
+        <a class="vr-cta__link" href={ctaHref}>Open the salary calculator →</a>
+      </aside>
+
+      {sources.map((source) => (
+        <CiteBlock
+          source={source.url}
+          sourceLabel={source.label}
+          scope={source.scope}
+          updated={source.updated}
+          version={source.version}
+        />
+      ))}
+
+      <Content />
+
+      {questions.map((item) => (
+        <section>
+          <h2>{item.q}</h2>
+          <p>{item.a}</p>
+        </section>
+      ))}
+
+      <p class="vr-meta">
+        <span>Category: {CATEGORY_LABELS[category] ?? category}</span>
+        {dateModified && <span>Updated: {dateModified.toISOString().slice(0, 10)}</span>}
+      </p>
+      <p class="note">Estimates only. Salary figures are scenario ranges, not offers or guarantees.</p>
+    </Prose>
+
+    {relatedTools.length > 0 && (
+      <section class="vr-ui related-guides" aria-labelledby="faq-related-title">
+        <h2 id="faq-related-title">Related guides</h2>
+        <div class="related-guides__grid">
+          {relatedTools.map((tool) => (
+            <Card href={`/tools/${tool.id}`} title={tool.data.title}>
+              <p>{tool.data.description}</p>
+            </Card>
+          ))}
+        </div>
+      </section>
+    )}
+  </main>
+</BaseLayout>
+
+<style>
+  .vr-cta {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-6);
+    padding: var(--space-4);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+  }
+  .vr-cta__text { margin: 0; color: var(--text-dim); }
+  .vr-cta__link { font-weight: 600; color: var(--brand); }
+  .vr-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+    margin-top: var(--space-8);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--border);
+    font-size: 0.875rem;
+  }
+  .note { margin-top: var(--space-4); font-size: 0.8125rem; }
+  .related-guides { margin-block: var(--space-8); }
+  .related-guides h2 { margin: 0 0 var(--space-4); font-size: 1.25rem; }
+  .related-guides__grid { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  .related-guides__grid :global(p) { margin: 0; }
+</style>

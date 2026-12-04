@@ -1,0 +1,67 @@
+---
+// Primary / secondary / danger button. Disabled state has visible feedback.
+interface Props {
+  variant?: 'primary' | 'secondary' | 'danger';
+  type?: 'button' | 'submit' | 'reset';
+  disabled?: boolean;
+  href?: string;
+}
+
+const { variant = 'primary', type = 'button', disabled = false, href } = Astro.props;
+const cls = `vr-ui vr-btn vr-btn--${variant}`;
+---
+
+{
+  href && !disabled ? (
+    <a class={cls} href={href}><slot /></a>
+  ) : (
+    <button class={cls} type={type} disabled={disabled}>
+      <slot />
+    </button>
+  )
+}
+
+<style>
+  .vr-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    padding: var(--space-3) var(--space-6);
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    font: inherit;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .vr-btn:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+  .vr-btn--primary {
+    background: var(--brand);
+    color: var(--bg);
+  }
+  .vr-btn--primary:hover {
+    background: var(--brand-strong);
+  }
+  .vr-btn--secondary {
+    background: var(--surface-2);
+    border-color: var(--border);
+    color: var(--text);
+  }
+  .vr-btn--secondary:hover {
+    border-color: var(--brand);
+  }
+  .vr-btn--danger {
+    background: var(--danger);
+    color: var(--bg);
+  }
+  .vr-btn[disabled] {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+</style>

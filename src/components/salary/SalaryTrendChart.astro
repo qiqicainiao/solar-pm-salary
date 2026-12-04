@@ -1,0 +1,146 @@
+---
+// F3-4：用户自身历史中位数时间序列（真实数据，非假趋势）。
+// Chart.js 仅在 >=2 数据点时动态 import；加载失败走明确失败分支，绝不渲染假图（Experience 100005187）。
+---
+<section class="vr-ui salary-trend-chart" id="salary-trend-chart" aria-labelledby="salary-trend-chart-title">
+  <h2 id="salary-trend-chart-title" class="stc-title">Your benchmark trend</h2>
+  <p class="stc-lede">Median salary from your past lookups for this benchmark.</p>
+  <div id="salary-trend-chart-body" class="stc-body"></div>
+</section>
+
+<style>
+  .salary-trend-chart { margin-block: var(--space-8); }
+  .stc-title { margin: 0 0 var(--space-1); font-size: 1.25rem; }
+  .stc-lede { margin: 0 0 var(--space-4); color: var(--text-dim); font-size: 0.875rem; }
+  :global(.stc-body) { min-height: 1px; position: relative; }
+  :global(.stc-empty) { color: var(--text-dim); font-size: 0.875rem; padding: var(--space-4); border: 1px dashed var(--border); border-radius: var(--radius-sm); background: var(--surface); }
+  :global(.stc-error) { color: var(--danger); font-size: 0.875rem; padding: var(--space-3) var(--space-4); border: 1px solid var(--danger); border-radius: var(--radius-sm); background: var(--color-error-bg); }
+  :global(.stc-canvas-wrap) { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: var(--space-3); }
+  :global(.stc-canvas-wrap canvas) { width: 100% !important; height: 240px !important; }
+</style>
+
+<script>
+  import { formatUSD } from '../../lib/salary/salary-math';
+
+  interface HistEntry { timestamp: number; query: any; result: any; }
+  interface HistStore { entries: HistEntry[]; }
+  interface Snap { hasResult?: boolean; query?: any; }
+
+  function ready(cb: () => void) {
+    let n = 0;
+    const t = setInterval(() => {
+      n++;
+      if (document.readyState !== 'loading' && (window as any).__solar) {
+        clearInterval(t);
+        try { cb(); } catch { /* noop */ }
+      } else if (n > 40) clearInterval(t);
+    }, 50);
+  }
+  function queriesMatch(a: any, b: any): boolean {
+    if (!a || !b) return false;
+    return a.state === b.state && a.metro === b.metro && a.experience_bucket === b.experience_bucket &&
+      a.certification === b.certification && a.segment === b.segment &&
+      JSON.stringify(a.cert_stack || []) === JSON.stringify(b.cert_stack || []);
+  }
+  // 从 token 取主色，避免在源码里硬编码色值（salary/ 不在 design-lint 扫描范围，仍自审）。
+  function primaryColors(): { border: string; fill: string } | null {
+    let hex = '';
+    try { hex = getComputedStyle(document.documentElement).getPropertyValue('--color-primary').trim(); } catch { hex = ''; }
+    const m = /^#?([0-9a-fA-F]{6})$/.exec(hex);
+    if (!m) return null;
+    const r = parseInt(m[1].slice(0, 2), 16);
+    const g = parseInt(m[1].slice(2, 4), 16);
+    const b = parseInt(m[1].slice(4, 6), 16);
+    return { border: `rgb(${r}, ${g}, ${b})`, fill: `rgba(${r}, ${g}, ${b}, 0.12)` };
+  }
+  function bind() {
+    const api = (window as any).__solar;
+    if (!api) return;
+    const body = document.getElementById('salary-trend-chart-body');
+    if (!body) return;
+    let chart: any = null;
+    const render = async () => {
+      body.textContent = '';
+      if (chart) { try { chart.destroy(); } catch { /* noop */ } chart = null; }
+      let entries: HistEntry[] = [];
+      let snap: Snap | null = null;
+      try { const store: HistStore = api.getHistory(); entries = store && Array.isArray(store.entries) ? store.entries.slice() : []; } catch { entries = []; }
+      try { snap = api.getResult(); } catch { snap = null; }
+      // 有当前结果则只看同 query 的历史；否则看全部历史
+      if (snap && snap.hasResult && snap.query) {
+        entries = entries.filter((e) => queriesMatch(e.query, snap!.query));
+      }
+      const points = entries
+        .filter((e) => e.result && typeof e.result.median === 'number')
+        .sort((a, b) => a.timestamp - b.timestamp);
+      if (points.length < 2) {
+        const empty = document.createElement('p');
+        empty.className = 'stc-empty';
+        empty.textContent = 'Run this lookup again later to see how the benchmark moves over time.';
+        body.appendChild(empty);
+        return;
+      }
+      let Chart: any = null;
+      try {
+        const mod = await import('chart.js/auto');
+        Chart = (mod && (mod.default || mod.Chart)) || null;
+      } catch {
+        const err = document.createElement('p');
+        err.className = 'stc-error';
+        err.textContent = 'Trend chart failed to load: the chart library could not be loaded.';
+        body.appendChild(err);
+        return;
+      }
+      if (typeof Chart !== 'function') {
+        const err = document.createElement('p');
+        err.className = 'stc-error';
+        err.textContent = 'Trend chart failed to load: the chart library could not be loaded.';
+        body.appendChild(err);
+        return;
+      }
+      const wrap = document.createElement('div');
+      wrap.className = 'stc-canvas-wrap';
+      const canvas = document.createElement('canvas');
+      canvas.setAttribute('role', 'img');
+      canvas.setAttribute('aria-label', 'Median salary trend from your past lookups');
+      wrap.appendChild(canvas);
+      body.appendChild(wrap);
+      const labels = points.map((p) => {
+        try { return new Date(p.timestamp).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); } catch { return ''; }
+      });
+      const data = points.map((p) => p.result.median);
+      const colors = primaryColors();
+      const dataset: any = { label: 'Median salary', data, tension: 0.25, fill: true };
+      if (colors) { dataset.borderColor = colors.border; dataset.backgroundColor = colors.fill; }
+      try {
+        chart = new Chart(canvas.getContext('2d'), {
+          type: 'line',
+          data: { labels, datasets: [dataset] },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: { callbacks: { label: (ctx: any) => 'Median: ' + formatUSD(ctx.parsed.y) } },
+            },
+            scales: {
+              y: {
+                beginAtZero: false,
+                ticks: { callback: (v: any) => '$' + Math.round(Number(v) / 1000) + 'k' },
+              },
+            },
+          },
+        });
+      } catch {
+        body.textContent = '';
+        const err = document.createElement('p');
+        err.className = 'stc-error';
+        err.textContent = 'Trend chart failed to render.';
+        body.appendChild(err);
+      }
+    };
+    render();
+    if (api.onResult) api.onResult(() => { render(); });
+  }
+  ready(bind);
+</script>

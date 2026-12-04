@@ -1,0 +1,73 @@
+---
+// Tool page shell: title / description / input area / result area.
+// Result slot may contain static sample markup so crawlers see real content.
+interface Props {
+  title: string;
+  description?: string;
+  inputLabel?: string;
+  resultLabel?: string;
+}
+
+const { title, description, inputLabel = 'Input', resultLabel = 'Result' } = Astro.props;
+---
+
+<section class="vr-ui vr-shell">
+  <header class="vr-shell__head">
+    <h1 class="vr-shell__title">{title}</h1>
+    {description && <p class="vr-shell__desc">{description}</p>}
+  </header>
+
+  <div class="vr-shell__block">
+    <h2 class="vr-shell__label">{inputLabel}</h2>
+    <slot name="input" />
+  </div>
+
+  <div class="vr-shell__block">
+    <h2 class="vr-shell__label">{resultLabel}</h2>
+    <div class="vr-shell__result" aria-live="polite">
+      <slot name="result" />
+    </div>
+  </div>
+
+  <slot />
+</section>
+
+<style>
+  .vr-shell {
+    display: grid;
+    gap: var(--space-8);
+    max-width: var(--measure);
+    margin-inline: auto;
+    padding-block: var(--space-8);
+  }
+  .vr-shell__head {
+    display: grid;
+    gap: var(--space-3);
+  }
+  .vr-shell__title {
+    margin: 0;
+    font-size: 2rem;
+    line-height: 1.2;
+  }
+  .vr-shell__desc {
+    margin: 0;
+    color: var(--text-dim);
+    line-height: 1.6;
+  }
+  .vr-shell__block {
+    display: grid;
+    gap: var(--space-3);
+    padding: var(--space-6);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-1);
+  }
+  .vr-shell__label {
+    margin: 0;
+    font-size: 1.125rem;
+  }
+  .vr-shell__result {
+    min-height: var(--space-12);
+  }
+</style>

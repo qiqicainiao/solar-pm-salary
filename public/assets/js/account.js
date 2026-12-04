@@ -987,7 +987,7 @@
       if (badge) badge.hidden = true;
       if (name) name.textContent = TEXT.plan_unavailable;
       if (line) line.textContent = 'We could not read your subscription just now. Reload this page — '
-        + 'if it keeps failing, email 269715607@qq.com.';
+        + 'if it keeps failing, email apj56423@gmail.com.';
       if (quota) quota.hidden = true;
       if (manage) manage.hidden = true;
       if (notice) notice.hidden = true;
@@ -1466,7 +1466,7 @@
   function pollPaid() {
     if (PAID_POLL.attempts >= PAID_POLL.max) {
       banner('Creem has not confirmed this payment yet. Wait a couple of minutes and reload — '
-        + 'if Pro still is not active, email 269715607@qq.com with your receipt number.', 'warn');
+        + 'if Pro still is not active, email apj56423@gmail.com with your receipt number.', 'warn');
       return;
     }
     PAID_POLL.attempts += 1;

@@ -38,10 +38,11 @@ const v = ASSET_VERSIONS;
   <SiteFooter variant={footerVariant} />
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <AuthModal />
-  {siteConfigJs && <script is:inline src={`assets/js/_site_config.js?v=${v.siteConfigJs}`}></script>}
-  {apiJs && <script is:inline src={`assets/js/api.js?v=${v.apiJs}`}></script>}
-  <script is:inline src={`assets/js/account-text.js?v=${v.accountTextJs}`}></script>
+  {siteConfigJs && <script is:inline src={`/assets/js/_site_config.js?v=${v.siteConfigJs}`}></script>}
+  {apiJs && <script is:inline src={`/assets/js/api.js?v=${v.apiJs}`}></script>}
+  <script is:inline src={`/assets/js/account-text.js?v=${v.accountTextJs}`}></script>
   <script is:inline src={`/bff/account.js?v=${v.accountJs}`} data-account-site={ACCOUNT_SITE}></script>
-  {appJs && <script is:inline src={`assets/js/solar-pm-salary-app.js?v=${v.appJs}`}></script>}
+  {appJs && <script is:inline src={`/assets/js/store.js?v=${v.storeJs}`}></script>}
+  {appJs && <script is:inline src={`/assets/js/solar-pm-salary-app.js?v=${v.appJs}`}></script>}
 </body>
 </html>

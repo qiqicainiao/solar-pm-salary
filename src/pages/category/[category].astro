@@ -1,0 +1,67 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ToolHead from '../../components/content/ToolHead.astro';
+import Breadcrumb from '../../components/ui/Breadcrumb.astro';
+import Card from '../../components/ui/Card.astro';
+import Prose from '../../components/content/Prose.astro';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('tools', ({ data }) => !data.noindex);
+  const categories = [...new Set(entries.map((entry) => entry.data.category))];
+  return categories.map((category) => ({
+    params: { category },
+    props: {
+      category,
+      entries: entries.filter((entry) => entry.data.category === category),
+    },
+  }));
+}
+
+const { category, entries } = Astro.props;
+const label = category.charAt(0).toUpperCase() + category.slice(1);
+const breadcrumb = [
+  { label: 'Home', href: '/' },
+  { label: 'Tools', href: '/tools' },
+  { label },
+];
+---
+
+<BaseLayout siteConfigJs>
+  <Fragment slot="head">
+    <ToolHead
+      title={`${label} guides — Solar PM Salary Benchmark`}
+      description={`Browse ${entries.length} ${category} guide${entries.length === 1 ? '' : 's'} on solar project manager salaries.`}
+      path={`/category/${category}`}
+      breadcrumb={breadcrumb}
+    />
+  </Fragment>
+
+  <main class="container">
+    <Prose>
+      <Breadcrumb items={breadcrumb} />
+      <h1>{label} guides</h1>
+      <p>{entries.length} guide{entries.length === 1 ? '' : 's'} in this category.</p>
+      <div class="vr-grid">
+        {entries.map((entry) => (
+          <Card href={`/tools/${entry.id}`} title={entry.data.title}>
+            <p>{entry.data.description}</p>
+          </Card>
+        ))}
+      </div>
+      <p><a href="/tools">← All guides</a></p>
+    </Prose>
+  </main>
+</BaseLayout>
+
+<style>
+  .vr-grid {
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    margin-bottom: var(--space-6);
+  }
+  .vr-grid :global(p) {
+    margin: 0;
+  }
+</style>

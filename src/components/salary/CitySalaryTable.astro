@@ -1,0 +1,86 @@
+---
+// F3-4：城市 Top20。后端当前不返回 cities[] → 诚实空态；后端补字段后自动点亮，无需改前端。
+---
+<section class="vr-ui city-salary-table" id="city-salary-table" aria-labelledby="city-salary-table-title">
+  <h2 id="city-salary-table-title" class="cst-title">Salary by city (Top 20)</h2>
+  <div id="city-salary-table-body" class="cst-body"></div>
+</section>
+
+<style>
+  .city-salary-table { margin-block: var(--space-8); }
+  .cst-title { margin: 0 0 var(--space-3); font-size: 1.25rem; }
+  :global(.cst-body) { min-height: 1px; }
+  :global(.cst-empty) { color: var(--text-dim); font-size: 0.875rem; padding: var(--space-4); border: 1px dashed var(--border); border-radius: var(--radius-sm); background: var(--surface); }
+  :global(.cst-table) { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+  :global(.cst-table th) { text-align: left; padding: var(--space-2) var(--space-3); border-bottom: 2px solid var(--border); color: var(--text-dim); font-weight: 600; }
+  :global(.cst-table td) { padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--border); color: var(--text); }
+  :global(.cst-table tr:last-child td) { border-bottom: none; }
+</style>
+
+<script>
+  import { formatUSD } from '../../lib/salary/salary-math';
+
+  interface Snap { hasResult?: boolean; cities?: any[]; }
+
+  function ready(cb: () => void) {
+    let n = 0;
+    const t = setInterval(() => {
+      n++;
+      if (document.readyState !== 'loading' && (window as any).__solar) {
+        clearInterval(t);
+        try { cb(); } catch { /* noop */ }
+      } else if (n > 40) clearInterval(t);
+    }, 50);
+  }
+  function bind() {
+    const api = (window as any).__solar;
+    if (!api) return;
+    const body = document.getElementById('city-salary-table-body');
+    if (!body) return;
+    const render = () => {
+      body.textContent = '';
+      let cities: any[] = [];
+      try { const snap: Snap = api.getResult(); cities = snap && Array.isArray(snap.cities) ? snap.cities : []; } catch { cities = []; }
+      if (!cities.length) {
+        const p = document.createElement('p');
+        p.className = 'cst-empty';
+        p.textContent = 'City-level breakdown is not available for this benchmark yet. Results shown are state-level (BLS OEWS \u00d7 experience coefficient \u00d7 certification premium).';
+        body.appendChild(p);
+        return;
+      }
+      const table = document.createElement('table');
+      table.className = 'cst-table';
+      const thead = document.createElement('thead');
+      const trh = document.createElement('tr');
+      ['#', 'City', 'Median', 'P25', 'P75'].forEach((h) => {
+        const th = document.createElement('th');
+        th.textContent = h;
+        trh.appendChild(th);
+      });
+      thead.appendChild(trh);
+      table.appendChild(thead);
+      const tbody = document.createElement('tbody');
+      cities.slice(0, 20).forEach((c, i) => {
+        const tr = document.createElement('tr');
+        const cells = [
+          String(i + 1),
+          c.city ? String(c.city) : '\u2014',
+          c.median != null ? formatUSD(c.median) : '\u2014',
+          c.p25 != null ? formatUSD(c.p25) : '\u2014',
+          c.p75 != null ? formatUSD(c.p75) : '\u2014',
+        ];
+        cells.forEach((txt) => {
+          const td = document.createElement('td');
+          td.textContent = txt;
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+      table.appendChild(tbody);
+      body.appendChild(table);
+    };
+    render();
+    if (api.onResult) api.onResult(() => render());
+  }
+  ready(bind);
+</script>

@@ -6,9 +6,11 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "design:lint": "node scripts/design-lint.mjs"
   },
   "dependencies": {
-    "astro": "7.4.11"
+    "astro": "7.4.11",
+    "chart.js": "^4.6.2"
   }
 }

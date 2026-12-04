@@ -1,0 +1,140 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ToolHead from '../../components/content/ToolHead.astro';
+import Breadcrumb from '../../components/ui/Breadcrumb.astro';
+import Card from '../../components/ui/Card.astro';
+import CiteBlock from '../../components/ui/CiteBlock.astro';
+import Prose from '../../components/content/Prose.astro';
+import faqJson from '../../data/faq-jsonld.generated.json';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('tools', ({ data }) => !data.noindex);
+  return entries.map((entry) => {
+    if (entry.data.slug !== entry.id) {
+      throw new Error(`[tools] slug mismatch: "${entry.id}.md" declares slug "${entry.data.slug}"`);
+    }
+    return { params: { slug: entry.id }, props: { entry } };
+  });
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const allTools = await getCollection('tools', ({ data }) => !data.noindex);
+const relatedA = allTools.filter((e) => e.id !== entry.id && e.data.intentLevel === 'A').slice(0, 3);
+const { title, description, datePublished, dateModified, authorName, jsonLdType, prefill, tags, category, sources } = entry.data;
+
+const path = `/tools/${entry.id}`;
+const prefillQuery = prefill
+  .map((item) => `${encodeURIComponent(item.key)}=${encodeURIComponent(item.value)}`)
+  .join('&');
+const ctaHref = prefillQuery ? `/?${prefillQuery}` : '/';
+
+const breadcrumb = [
+  { label: 'Home', href: '/' },
+  { label: 'Tools', href: '/tools' },
+  { label: title },
+];
+
+const isArticle = jsonLdType === 'Article';
+const faq: { name: string; text: string }[] = (faqJson.pages as Record<string, { name: string; text: string }[]>)[entry.id] || [];
+
+---
+
+<BaseLayout siteConfigJs>
+  <Fragment slot="head">
+    <ToolHead
+      title={title}
+      description={description}
+      path={path}
+      breadcrumb={breadcrumb}
+      pageType={isArticle ? 'article' : 'website'}
+      datePublished={datePublished}
+      dateModified={dateModified}
+      authorName={authorName}
+      citations={sources.map((s) => ({ label: s.label, url: s.url }))}
+      faq={faq}
+    />
+  </Fragment>
+
+  <main class="container">
+    <Prose narrow>
+      <Breadcrumb items={breadcrumb} />
+      <h1>{title}</h1>
+      <p>{description}</p>
+
+      <aside class="vr-cta">
+        <p class="vr-cta__text">Try it with these settings, or change them after the calculator opens.</p>
+        <a class="vr-cta__link" href={ctaHref}>Open the salary calculator →</a>
+      </aside>
+
+      {sources.map((s) => (
+        <CiteBlock
+          source={s.url}
+          sourceLabel={s.label}
+          scope={s.scope}
+          updated={s.updated}
+          version={s.version}
+        />
+      ))}
+
+      <Content />
+
+      <p class="vr-meta">
+        <span>Category: <a href={`/category/${category}`}>{category}</a></span>
+        {tags.map((tag) => (
+          <span><a href={`/tag/${tag.toLowerCase().replace(/\s+/g, '-')}`}>{tag}</a></span>
+        ))}
+      </p>
+    </Prose>
+
+    {relatedA.length > 0 && (
+      <section class="vr-ui related-guides" aria-labelledby="related-guides-title">
+        <h2 id="related-guides-title">Related guides</h2>
+        <div class="related-guides__grid">
+          {relatedA.map((entry) => (
+            <Card href={`/tools/${entry.id}`} title={entry.data.title}>
+              <p>{entry.data.description}</p>
+            </Card>
+          ))}
+        </div>
+      </section>
+    )}
+  </main>
+</BaseLayout>
+
+<style>
+  .related-guides { margin-block: var(--space-8); }
+  .related-guides h2 { margin: 0 0 var(--space-4); font-size: 1.25rem; }
+  .related-guides__grid { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  .related-guides__grid :global(p) { margin: 0; }
+</style>
+
+<style>
+  .vr-cta {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-6);
+    padding: var(--space-4);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+  }
+  .vr-cta__text {
+    margin: 0;
+    color: var(--text-dim);
+  }
+  .vr-cta__link {
+    font-weight: 600;
+    color: var(--brand);
+  }
+  .vr-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+    margin-top: var(--space-8);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--border);
+    font-size: 0.875rem;
+  }
+</style>

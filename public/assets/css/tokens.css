@@ -102,3 +102,32 @@
 :root {
   --auth-surface: var(--bg-elevated, var(--color-surface-raised));
 }
+
+/* === Unified UI tokens (F1-1), scoped to .vr-ui so existing pages are untouched === */
+.vr-ui {
+  --brand: var(--color-primary);
+  --brand-strong: color-mix(in oklab, var(--brand) 85%, black);
+  --brand-weak: color-mix(in oklab, var(--brand) 12%, white);
+
+  --bg: var(--bg-page);
+  --surface: var(--bg-elevated);
+  --surface-2: var(--bg-subtle);
+  --text: var(--text-primary);
+  --text-dim: var(--text-muted);
+  --border: var(--bg-border);
+
+  --ok: var(--color-success);
+  --warn: var(--color-warning);
+  --danger: var(--color-error);
+
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --space-6: 24px; --space-8: 32px; --space-12: 48px;
+  --radius-sm: 6px; --radius-md: 10px; --radius-lg: 16px;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --shadow-1: 0 1px 2px rgb(15 23 42 / 0.06);
+  --shadow-2: 0 4px 16px rgb(15 23 42 / 0.08);
+  --measure: 68ch;
+
+  color: var(--text);
+  font-family: var(--font-sans);
+}

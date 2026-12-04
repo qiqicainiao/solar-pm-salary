@@ -1,0 +1,149 @@
+---
+// F3-4：纯前端 offer 对比，不调后端、不存数据。基准参考来自当前查询中位数（如有）。
+---
+<section class="vr-ui offer-compare" id="offer-compare" aria-labelledby="offer-compare-title">
+  <h2 id="offer-compare-title" class="oc-title">Compare two offers</h2>
+  <p class="oc-lede">Enter first-year compensation for each offer. Totals are calculated locally in your browser.</p>
+  <div class="oc-grid">
+    <div class="oc-col" id="offer-a-col">
+      <h3 class="oc-col-title">Offer A</h3>
+      <label class="oc-field"><span>Base salary (USD/yr)</span><input type="number" min="0" step="1000" id="oc-a-base" inputmode="numeric" placeholder="105000"></label>
+      <label class="oc-field"><span>Signing bonus (USD, year 1)</span><input type="number" min="0" step="1000" id="oc-a-signing" inputmode="numeric" placeholder="0"></label>
+      <label class="oc-field"><span>Annual bonus (USD/yr)</span><input type="number" min="0" step="1000" id="oc-a-bonus" inputmode="numeric" placeholder="0"></label>
+      <label class="oc-field"><span>Annual equity (USD/yr)</span><input type="number" min="0" step="1000" id="oc-a-equity" inputmode="numeric" placeholder="0"></label>
+    </div>
+    <div class="oc-col" id="offer-b-col">
+      <h3 class="oc-col-title">Offer B</h3>
+      <label class="oc-field"><span>Base salary (USD/yr)</span><input type="number" min="0" step="1000" id="oc-b-base" inputmode="numeric" placeholder="0"></label>
+      <label class="oc-field"><span>Signing bonus (USD, year 1)</span><input type="number" min="0" step="1000" id="oc-b-signing" inputmode="numeric" placeholder="0"></label>
+      <label class="oc-field"><span>Annual bonus (USD/yr)</span><input type="number" min="0" step="1000" id="oc-b-bonus" inputmode="numeric" placeholder="0"></label>
+      <label class="oc-field"><span>Annual equity (USD/yr)</span><input type="number" min="0" step="1000" id="oc-b-equity" inputmode="numeric" placeholder="0"></label>
+    </div>
+  </div>
+  <div class="oc-actions">
+    <button type="button" class="oc-btn" id="oc-compare-btn">Compare offers</button>
+    <span class="oc-benchmark" id="oc-benchmark"></span>
+  </div>
+  <div id="offer-compare-result" class="oc-result"></div>
+</section>
+
+<style>
+  .offer-compare { margin-block: var(--space-8); }
+  .oc-title { margin: 0 0 var(--space-1); font-size: 1.25rem; }
+  .oc-lede { margin: 0 0 var(--space-4); color: var(--text-dim); font-size: 0.875rem; }
+  .oc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--space-4); }
+  :global(.oc-col) { border: 1px solid var(--border); border-radius: var(--radius-md); padding: var(--space-4); background: var(--surface); }
+  :global(.oc-col-title) { margin: 0 0 var(--space-3); font-size: 1rem; }
+  :global(.oc-field) { display: block; margin-bottom: var(--space-3); font-size: 0.8125rem; color: var(--text-dim); }
+  :global(.oc-field span) { display: block; margin-bottom: var(--space-1); }
+  :global(.oc-field input) {
+    width: 100%; padding: var(--space-2) var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-sm);
+    background: var(--surface); color: var(--text); font-size: 0.9375rem; box-sizing: border-box;
+  }
+  :global(.oc-field input:focus-visible) { outline: 2px solid var(--brand); outline-offset: 1px; border-color: var(--brand); }
+  .oc-actions { display: flex; align-items: center; gap: var(--space-4); flex-wrap: wrap; margin: var(--space-4) 0; }
+  :global(.oc-btn) {
+    min-height: 40px; padding: 0 var(--space-4); border: 1px solid var(--brand); border-radius: var(--radius-sm);
+    background: var(--brand); color: var(--surface); font-size: 0.875rem; font-weight: 600; cursor: pointer;
+  }
+  :global(.oc-btn:hover) { filter: brightness(1.05); }
+  :global(.oc-btn:focus-visible) { outline: 2px solid var(--brand); outline-offset: 2px; }
+  :global(.oc-benchmark) { font-size: 0.8125rem; color: var(--text-dim); }
+  :global(.oc-result) { min-height: 1px; }
+  :global(.oc-result__row) { display: flex; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) 0; border-bottom: 1px solid var(--border); font-size: 0.9375rem; }
+  :global(.oc-result__row:last-child) { border-bottom: none; }
+  :global(.oc-result__label) { color: var(--text-dim); }
+  :global(.oc-result__value) { font-weight: 600; color: var(--text); }
+  :global(.oc-result__win) { color: var(--ok); }
+  :global(.oc-result__card) { border: 1px solid var(--border); border-radius: var(--radius-md); padding: var(--space-4); background: var(--surface); margin-top: var(--space-3); }
+  :global(.oc-result__note) { font-size: 0.75rem; color: var(--text-dim); margin-top: var(--space-2); }
+</style>
+
+<script>
+  import { compareOffers, formatUSD, type OfferInput } from '../../lib/salary/salary-math';
+
+  function ready(cb: () => void) {
+    let n = 0;
+    const t = setInterval(() => {
+      n++;
+      if (document.readyState !== 'loading' && (window as any).__solar) {
+        clearInterval(t);
+        try { cb(); } catch { /* noop */ }
+      } else if (n > 40) clearInterval(t);
+    }, 50);
+  }
+  function num(id: string): number {
+    const el = document.getElementById(id) as HTMLInputElement | null;
+    if (!el) return 0;
+    const v = parseFloat(el.value);
+    return isFinite(v) && v > 0 ? v : 0;
+  }
+  function readOffer(prefix: string): OfferInput {
+    return {
+      base: num(prefix + '-base'),
+      signing: num(prefix + '-signing'),
+      annualBonus: num(prefix + '-bonus'),
+      annualEquity: num(prefix + '-equity'),
+    };
+  }
+  function bind() {
+    const api = (window as any).__solar;
+    const btn = document.getElementById('oc-compare-btn');
+    const result = document.getElementById('offer-compare-result');
+    const bench = document.getElementById('oc-benchmark');
+    if (!btn || !result) return;
+    const refreshBenchmark = () => {
+      if (!bench) return;
+      let median: number | null = null;
+      try {
+        const snap = api && typeof api.getResult === 'function' ? api.getResult() : null;
+        if (snap && snap.hasResult && snap.item && typeof snap.item.median === 'number') median = snap.item.median;
+      } catch { median = null; }
+      bench.textContent = median != null
+        ? `Current benchmark median: ${formatUSD(median)} (reference only, not part of either offer)`
+        : '';
+    };
+    const renderResult = () => {
+      result.textContent = '';
+      const a = readOffer('oc-a');
+      const b = readOffer('oc-b');
+      if (a.base === 0 && b.base === 0) {
+        const hint = document.createElement('p');
+        hint.className = 'oc-result__note';
+        hint.textContent = 'Enter at least one base salary to compare.';
+        result.appendChild(hint);
+        return;
+      }
+      const cmp = compareOffers(a, b);
+      const card = document.createElement('div');
+      card.className = 'oc-result__card';
+      const makeRow = (label: string, value: string, win?: boolean) => {
+        const row = document.createElement('div');
+        row.className = 'oc-result__row';
+        const l = document.createElement('span');
+        l.className = 'oc-result__label';
+        l.textContent = label;
+        const v = document.createElement('span');
+        v.className = 'oc-result__value' + (win ? ' oc-result__win' : '');
+        v.textContent = value;
+        row.appendChild(l);
+        row.appendChild(v);
+        card.appendChild(row);
+      };
+      makeRow('Offer A first-year total', formatUSD(cmp.aTotal), cmp.winner === 'a');
+      makeRow('Offer B first-year total', formatUSD(cmp.bTotal), cmp.winner === 'b');
+      const diffLabel = cmp.winner === 'tie' ? 'Difference' : (cmp.winner === 'a' ? 'A is ahead by' : 'B is ahead by');
+      const pctPart = cmp.winner !== 'tie' && cmp.diffPct ? ` (${cmp.diff >= 0 ? '+' : ''}${cmp.diffPct.toFixed(1)}%)` : '';
+      makeRow(diffLabel, formatUSD(Math.abs(cmp.diff)) + pctPart);
+      const note = document.createElement('p');
+      note.className = 'oc-result__note';
+      note.textContent = 'First-year total = base + signing bonus + annual bonus + annual equity. Estimates only; verify equity vesting and tax treatment with each employer.';
+      card.appendChild(note);
+      result.appendChild(card);
+    };
+    btn.addEventListener('click', renderResult);
+    refreshBenchmark();
+    if (api && api.onResult) api.onResult(() => refreshBenchmark());
+  }
+  ready(bind);
+</script>

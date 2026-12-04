@@ -95,14 +95,16 @@ const jsonLd = [
     </section>
 
     <section style="margin-top:var(--space-8)">
-      <h2>Consent and Your Choices</h2>
+      <h2>How the pseudonymous subject reference is made</h2>
+<p>Only after you accept analytics does this browser generate a random identifier in local storage. It is sent with usage events and converted on our server, using a secret key that never rotates and is never published, into a pseudonymous <code>subject_ref</code> of the form <code>s-xxxxxxxx</code>. The site identifier is part of the hash, so the same browser receives a different code on different sites. The code contains no name, email, account or payment identity; clearing this site's browser storage breaks the link.</p>
+<h2>Consent and Your Choices</h2>
       <p>Consent works in three states: before you choose, every page load sends one minimal anonymous visit event — no cookie, no session identifier, no browser storage and no cross-session link — used only to count page visits in aggregate; if you accept, we also record the detailed events described above under a site-scoped session reference; if you decline, no analytics requests are sent at all.</p>
       <p>You may accept or reject using the consent banner on the calculator. To withdraw consent at any time, use the “Cookie settings” entry in the footer (it clears <code>vr_consent_v1</code> and the site session reference) or clear this site's browser storage.</p>
     </section>
 
     <section style="margin-top:var(--space-8)">
       <h2>Contact</h2>
-      <p>For privacy questions, contact: <a href="mailto:269715607@qq.com">269715607@qq.com</a>.</p>
+      <p>For privacy questions, contact: <a href="mailto:apj56423@gmail.com">apj56423@gmail.com</a>.</p>
     </section>
   </main>
 </BaseLayout>

@@ -33,6 +33,7 @@ export async function onRequest(context) {
   }
 
   // 先挂上旁路上报（不阻塞），再走原有跳转/直通逻辑
+  logBotHit(context);
   context.waitUntil(reportAiBot(context));
 
   return context.next();
@@ -74,5 +75,34 @@ function reportAiBot(context) {
     );
   } catch (_e) {
     // 旁路自身绝不抛错
+  }
+}
+
+// ---------------------------------------------------------------- F6-2 bot UA 日志
+// 蓝图 F6-2：只记 ua_class + path + ts；不记 IP、cookie、query 原文，不冒充 track 事件。
+// 与上方 BOT_TRACK_URL 上报互不影响（那份名单同步后端契约，不改）。
+const LOG_BOTS = [
+  ['googlebot', 'googlebot'],
+  ['bingbot', 'bingbot'],
+  ['baiduspider', 'baiduspider'],
+  ['gptbot', 'gptbot'],
+  ['oai-searchbot', 'oai-searchbot'],
+  ['chatgpt-user', 'chatgpt-user'],
+  ['claudebot', 'claudebot'],
+  ['perplexitybot', 'perplexitybot'],
+];
+
+function logBotHit(context) {
+  try {
+    const ua = (context.request.headers.get('user-agent') || '').toLowerCase();
+    const hit = LOG_BOTS.find(([needle]) => ua.includes(needle));
+    if (!hit) return;
+    console.log(JSON.stringify({
+      ua_class: hit[1],
+      path: new URL(context.request.url).pathname,
+      ts: new Date().toISOString(),
+    }));
+  } catch (_e) {
+    // 日志自身绝不抛错
   }
 }

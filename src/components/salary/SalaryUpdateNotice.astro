@@ -1,0 +1,88 @@
+---
+// F3-4 旅程钩子：同 query 的历史中位数变化提示。真实数据来自本地历史快照，无假数据。
+---
+<section class="vr-ui salary-update-notice" id="salary-update-notice" hidden aria-live="polite">
+  <div class="sun-banner">
+    <strong class="sun-title">Benchmark updated</strong>
+    <p class="sun-text" id="salary-update-notice-text"></p>
+    <button type="button" class="sun-btn" id="salary-update-notice-cta">View history</button>
+  </div>
+</section>
+
+<style>
+  .salary-update-notice { margin: var(--space-6) 0; }
+  :global(.sun-banner) {
+    display: flex; align-items: flex-start; gap: var(--space-3); flex-wrap: wrap;
+    background: var(--brand-weak); border: 1px solid var(--brand); border-left: 4px solid var(--brand);
+    border-radius: var(--radius-md); padding: var(--space-3) var(--space-4);
+  }
+  :global(.sun-title) { font-size: 0.9375rem; color: var(--brand-strong); white-space: nowrap; padding-top: 2px; }
+  :global(.sun-text) { margin: 0; font-size: 0.875rem; color: var(--text); flex: 1 1 320px; }
+  :global(.sun-btn) {
+    min-height: 36px; padding: 0 var(--space-3); border: 1px solid var(--brand); border-radius: var(--radius-sm);
+    background: var(--brand); color: var(--surface); font-size: 0.8125rem; font-weight: 600; cursor: pointer;
+  }
+  :global(.sun-btn:hover) { filter: brightness(1.05); }
+  :global(.sun-btn:focus-visible) { outline: 2px solid var(--brand); outline-offset: 2px; }
+</style>
+
+<script>
+  import { queryLabel, formatUSD, pctChange } from '../../lib/salary/salary-math';
+
+  interface Snap { hasResult?: boolean; query?: any; item?: { median?: number | null } | null; }
+  interface HistEntry { timestamp: number; query: any; result: any; }
+  interface HistStore { entries: HistEntry[]; }
+
+  function ready(cb: () => void) {
+    let n = 0;
+    const t = setInterval(() => {
+      n++;
+      if (document.readyState !== 'loading' && (window as any).__solar) {
+        clearInterval(t);
+        try { cb(); } catch { /* noop */ }
+      } else if (n > 40) clearInterval(t);
+    }, 50);
+  }
+  function queriesMatch(a: any, b: any): boolean {
+    if (!a || !b) return false;
+    return a.state === b.state && a.metro === b.metro && a.experience_bucket === b.experience_bucket &&
+      a.certification === b.certification && a.segment === b.segment &&
+      JSON.stringify(a.cert_stack || []) === JSON.stringify(b.cert_stack || []);
+  }
+  function bind() {
+    const api = (window as any).__solar;
+    if (!api) return;
+    const root = document.getElementById('salary-update-notice');
+    const text = document.getElementById('salary-update-notice-text');
+    const cta = document.getElementById('salary-update-notice-cta');
+    if (!root || !text || !cta) return;
+    const refresh = () => {
+      let snap: Snap | null = null;
+      try { snap = api.getResult(); } catch { snap = null; }
+      text.textContent = '';
+      if (!snap || !snap.hasResult || !snap.query) { root.hidden = true; return; }
+      const curMedian = snap.item && typeof snap.item.median === 'number' ? snap.item.median : null;
+      if (curMedian == null) { root.hidden = true; return; }
+      let store: HistStore = { entries: [] };
+      try { store = api.getHistory(); } catch { store = { entries: [] }; }
+      const matches = (store.entries || []).filter((e) => queriesMatch(e.query, snap!.query));
+      // matches[0] = 最新（当前次，刚写入），matches[1] = 上一次同 query
+      const prev = matches[1];
+      const prevMedian = prev && prev.result && typeof prev.result.median === 'number' ? prev.result.median : null;
+      if (prevMedian == null || prevMedian === curMedian) { root.hidden = true; return; }
+      const pct = pctChange(prevMedian, curMedian);
+      const dir = pct >= 0 ? '+' : '';
+      let dateStr = 'your last lookup';
+      try { dateStr = new Date(prev.timestamp).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); } catch { /* keep fallback */ }
+      text.textContent = `The median salary for ${queryLabel(snap.query)} has been updated from ${formatUSD(prevMedian)} to ${formatUSD(curMedian)} (${dir}${pct.toFixed(1)}%) since ${dateStr}.`;
+      root.hidden = false;
+    };
+    cta.addEventListener('click', () => {
+      const target = document.getElementById('salary-history-list');
+      if (target) target.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    });
+    refresh();
+    if (api.onResult) api.onResult(() => refresh());
+  }
+  ready(bind);
+</script>

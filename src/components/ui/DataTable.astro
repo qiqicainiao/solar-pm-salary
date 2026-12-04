@@ -1,0 +1,50 @@
+---
+// Data table wrapper: horizontal scroll on mobile, never hides columns.
+interface Props {
+  caption?: string;
+}
+
+const { caption } = Astro.props;
+---
+
+<div class="vr-ui vr-table-wrap">
+  <table class="vr-table">
+    {caption && <caption>{caption}</caption>}
+    <slot />
+  </table>
+</div>
+
+<style>
+  .vr-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+  }
+  .vr-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+  .vr-table :global(caption) {
+    padding: var(--space-3) var(--space-4);
+    text-align: left;
+    font-weight: 600;
+    color: var(--text-dim);
+  }
+  .vr-table :global(th),
+  .vr-table :global(td) {
+    padding: var(--space-3) var(--space-4);
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+  }
+  .vr-table :global(th) {
+    background: var(--surface-2);
+    font-weight: 600;
+  }
+  .vr-table :global(tr:last-child td) {
+    border-bottom: 0;
+  }
+</style>

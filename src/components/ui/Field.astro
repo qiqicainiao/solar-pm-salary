@@ -1,0 +1,70 @@
+---
+// Form field: label + control slot + hint / error, linked with aria-describedby.
+interface Props {
+  label: string;
+  id: string;
+  hint?: string;
+  error?: string;
+  required?: boolean;
+}
+
+const { label, id, hint, error, required = false } = Astro.props;
+const hintId = hint ? `${id}-hint` : undefined;
+const errorId = error ? `${id}-error` : undefined;
+// Consumers must set aria-describedby={`${hintId ?? ''} ${errorId ?? ''}`.trim() || undefined} on the control.
+---
+
+<div class="vr-ui vr-field">
+  <label class="vr-field__label" for={id}>
+    {label}{required && <span class="vr-field__req" aria-hidden="true"> *</span>}
+  </label>
+  <slot />
+  {hint && <p class="vr-field__hint" id={hintId}>{hint}</p>}
+  {error && (
+    <p class="vr-field__error" id={errorId} role="alert">
+      {error}
+    </p>
+  )}
+</div>
+
+<style>
+  .vr-field {
+    display: grid;
+    gap: var(--space-2);
+  }
+  .vr-field__label {
+    font-weight: 600;
+    font-size: 0.9375rem;
+  }
+  .vr-field__req {
+    color: var(--danger);
+  }
+  .vr-field__hint {
+    margin: 0;
+    font-size: 0.8125rem;
+    color: var(--text-dim);
+  }
+  .vr-field__error {
+    margin: 0;
+    font-size: 0.8125rem;
+    color: var(--danger);
+  }
+  .vr-field :global(input),
+  .vr-field :global(select),
+  .vr-field :global(textarea) {
+    width: 100%;
+    min-height: 44px;
+    padding: var(--space-3);
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font: inherit;
+  }
+  .vr-field :global(input:focus-visible),
+  .vr-field :global(select:focus-visible),
+  .vr-field :global(textarea:focus-visible) {
+    outline: 2px solid var(--brand);
+    outline-offset: 1px;
+  }
+</style>

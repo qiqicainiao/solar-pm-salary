@@ -1,0 +1,92 @@
+---
+// F3-4 solar-pm-salary 功能⑦：最近 5 条查询历史（只读展示）。
+// 数据经 window.__solar.getHistory() 读取（app.js 写入新 key solar-pm-salary_history），不直读 localStorage。
+---
+<section class="vr-ui salary-history-list" id="salary-history-list" aria-labelledby="salary-history-list-title">
+  <h2 id="salary-history-list-title" class="shl-title">Recent lookups</h2>
+  <p class="shl-lede">Your last five salary benchmarks. Re-run a query above to refresh.</p>
+  <div id="salary-history-list-body" class="shl-body"></div>
+</section>
+
+<style>
+  .salary-history-list { margin-block: var(--space-8); }
+  .shl-title { margin: 0 0 var(--space-1); font-size: 1.25rem; }
+  .shl-lede { margin: 0 0 var(--space-4); color: var(--text-dim); font-size: 0.875rem; }
+  .shl-body { display: grid; gap: var(--space-2); }
+  :global(.shl-row) {
+    display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3);
+    padding: var(--space-2) var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-sm);
+    background: var(--surface);
+  }
+  :global(.shl-row__label) { font-size: 0.875rem; color: var(--text); }
+  :global(.shl-row__meta) { font-size: 0.75rem; color: var(--text-dim); }
+  :global(.shl-row__median) { font-size: 0.9375rem; font-weight: 600; color: var(--text); white-space: nowrap; }
+  :global(.shl-empty) { color: var(--text-dim); font-size: 0.875rem; padding: var(--space-3); border: 1px dashed var(--border); border-radius: var(--radius-sm); }
+</style>
+
+<script>
+  import { queryLabel, formatUSD } from '../../lib/salary/salary-math';
+
+  interface HistEntry { timestamp: number; query: any; result: any; isMock?: boolean; }
+  interface HistStore { schema_version: number; entries: HistEntry[]; }
+
+  function ready(cb: () => void) {
+    let n = 0;
+    const t = setInterval(() => {
+      n++;
+      if (document.readyState !== 'loading' && (window as any).__solar) {
+        clearInterval(t);
+        try { cb(); } catch { /* noop */ }
+      } else if (n > 40) clearInterval(t);
+    }, 50);
+  }
+  function relTime(ts: number): string {
+    const diff = Date.now() - ts;
+    const min = 60 * 1000, hour = 60 * min, day = 24 * hour;
+    if (diff < min) return 'just now';
+    if (diff < hour) return Math.floor(diff / min) + ' min ago';
+    if (diff < day) return Math.floor(diff / hour) + ' hr ago';
+    if (diff < 7 * day) { const d = Math.floor(diff / day); return d + ' day' + (d > 1 ? 's' : '') + ' ago'; }
+    try { return new Date(ts).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); } catch { return 'earlier'; }
+  }
+  function bind() {
+    const api = (window as any).__solar;
+    if (!api) return;
+    const body = document.getElementById('salary-history-list-body');
+    if (!body) return;
+    const render = () => {
+      body.textContent = '';
+      let entries: HistEntry[] = [];
+      try { const store: HistStore = api.getHistory(); entries = store && Array.isArray(store.entries) ? store.entries : []; } catch { entries = []; }
+      if (!entries.length) {
+        const empty = document.createElement('p');
+        empty.className = 'shl-empty';
+        empty.textContent = 'No saved lookups yet. Run a salary check to start your history.';
+        body.appendChild(empty);
+        return;
+      }
+      entries.slice(0, 5).forEach((e) => {
+        const row = document.createElement('div');
+        row.className = 'shl-row';
+        const left = document.createElement('div');
+        const label = document.createElement('div');
+        label.className = 'shl-row__label';
+        label.textContent = queryLabel(e.query) || 'this benchmark';
+        const meta = document.createElement('div');
+        meta.className = 'shl-row__meta';
+        meta.textContent = relTime(e.timestamp) + (e.isMock ? ' \u00b7 local estimate' : '');
+        left.appendChild(label);
+        left.appendChild(meta);
+        const median = document.createElement('div');
+        median.className = 'shl-row__median';
+        median.textContent = e.result && typeof e.result.median === 'number' ? formatUSD(e.result.median) : '\u2014';
+        row.appendChild(left);
+        row.appendChild(median);
+        body.appendChild(row);
+      });
+    };
+    render();
+    if (api.onResult) api.onResult(() => render());
+  }
+  ready(bind);
+</script>

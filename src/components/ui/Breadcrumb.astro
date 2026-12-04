@@ -1,0 +1,73 @@
+---
+// Visible breadcrumb + matching BreadcrumbList JSON-LD.
+interface Item {
+  label: string;
+  href?: string;
+}
+
+interface Props {
+  items: Item[];
+}
+
+const { items } = Astro.props;
+const origin = Astro.site ?? Astro.url.origin;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: items.map((item, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    name: item.label,
+    ...(item.href ? { item: new URL(item.href, origin).toString() } : {}),
+  })),
+};
+---
+
+<nav class="vr-ui vr-crumb" aria-label="Breadcrumb">
+  <ol class="vr-crumb__list">
+    {items.map((item, index) => (
+      <li class="vr-crumb__item">
+        {item.href ? (
+          <a href={item.href}>{item.label}</a>
+        ) : (
+          <span aria-current={index === items.length - 1 ? 'page' : undefined}>{item.label}</span>
+        )}
+      </li>
+    ))}
+  </ol>
+</nav>
+<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+
+<style>
+  .vr-crumb__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.875rem;
+    color: var(--text-dim);
+  }
+  .vr-crumb__item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .vr-crumb__item + .vr-crumb__item::before {
+    content: "/";
+    color: var(--border);
+  }
+  .vr-crumb a {
+    color: var(--brand);
+    text-decoration: none;
+  }
+  .vr-crumb a:hover {
+    text-decoration: underline;
+  }
+  .vr-crumb a:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+</style>

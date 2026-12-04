@@ -1,5 +1,17 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+import Card from '../components/ui/Card.astro';
+import SalaryUpdateNotice from '../components/salary/SalaryUpdateNotice.astro';
+import OfferCompare from '../components/salary/OfferCompare.astro';
+import SalaryTrendChart from '../components/salary/SalaryTrendChart.astro';
+import SalaryHistoryList from '../components/salary/SalaryHistoryList.astro';
+import CitySalaryTable from '../components/salary/CitySalaryTable.astro';
+import CompanySalaryCard from '../components/salary/CompanySalaryCard.astro';
+
+const aEntries = (await getCollection('tools', ({ data }) => !data.noindex))
+  .filter((e) => e.data.intentLevel === 'A')
+  .slice(0, 3);
 
 const jsonLd = `
   {
@@ -166,6 +178,8 @@ const jsonLd = `
         </div>
       </form>
 
+      <p class="quota-line" id="solar-prefill-note" hidden></p>
+
       <!-- Free quota: used/remaining come from the server; never adjust them client-side. -->
       <p class="quota-line" id="quota-line" hidden></p>
 
@@ -205,5 +219,36 @@ const jsonLd = `
       </article>
 
     </section>
+
+    <section class="container" id="salary-enhancements" aria-label="Benchmark tools">
+      <SalaryUpdateNotice />
+      <OfferCompare />
+      <SalaryTrendChart />
+      <SalaryHistoryList />
+      <CitySalaryTable />
+      <CompanySalaryCard />
+    </section>
+
+    {aEntries.length > 0 && (
+      <section class="container vr-ui home-guides" aria-labelledby="home-guides-title">
+        <h2 id="home-guides-title">Popular guides</h2>
+        <p class="home-guides__lede">Solar PM salary guides by city, experience and certification.</p>
+        <div class="home-guides__grid">
+          {aEntries.map((entry) => (
+            <Card href={`/tools/${entry.id}`} title={entry.data.title}>
+              <p>{entry.data.description}</p>
+            </Card>
+          ))}
+        </div>
+      </section>
+    )}
   </main>
 </BaseLayout>
+
+<style>
+  .home-guides { margin-block: var(--space-8); }
+  .home-guides h2 { margin: 0 0 var(--space-2); font-size: 1.375rem; }
+  .home-guides__lede { margin: 0 0 var(--space-4); color: var(--text-dim); max-width: 60ch; }
+  .home-guides__grid { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  .home-guides__grid :global(p) { margin: 0; }
+</style>
