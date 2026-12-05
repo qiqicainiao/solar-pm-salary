@@ -1,5 +1,5 @@
 ---
-title: "How Do You Become a Solar Project Manager?"
+title: "How to Become a Solar Project Manager"
 description: "How to move into solar project management from construction, engineering or operations, plus the credentials and portfolio employers screen for."
 slug: "how-to-become-a-solar-pm"
 category: "career"

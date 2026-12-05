@@ -1,5 +1,5 @@
 ---
-title: "How Do You Negotiate a Solar PM Offer?"
+title: "How to Negotiate a Solar PM Offer"
 description: "How to negotiate a solar PM offer: what to ask for first, how to break down total comp, and where travel or remote terms fit in."
 slug: "how-to-negotiate-solar-pm-offer"
 category: "salary"

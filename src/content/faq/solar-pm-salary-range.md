@@ -1,5 +1,5 @@
 ---
-title: "What Is the Solar PM Salary Range by Experience?"
+title: "Solar PM Salary Range by Experience"
 description: "Solar PM pay by experience: estimated entry, mid-level, and senior ranges, plus how city, segment, and travel change the number."
 slug: "solar-pm-salary-range"
 category: "salary"

@@ -1,5 +1,5 @@
 ---
-title: "Utility-Scale vs Residential Solar PM: Key Differences"
+title: "Utility-Scale vs Residential Solar PM"
 description: "Utility-scale and residential solar project management differ in project size, travel and pay structure. Compare scope, pace, risk and career tradeoffs."
 slug: "utility-scale-vs-residential-solar-pm"
 category: "roles"

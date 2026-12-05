@@ -1,5 +1,5 @@
 ---
-title: "Which Cities Pay Solar Project Managers the Most?"
+title: "Which Cities Pay Solar PMs the Most?"
 description: "Estimated solar PM pay in Austin, San Francisco, New York and Denver, how living costs change the comparison, and what to check before relocating."
 slug: "highest-paying-solar-pm-cities"
 category: "location"

@@ -1,5 +1,5 @@
 ---
-title: "Is Solar Project Management a Good Career?"
+title: "Is Solar PM a Good Career Choice?"
 description: "Solar project management offers growth and steady demand, but the work is stressful and entry can be competitive. Weigh the tradeoffs before deciding."
 slug: "is-solar-pm-a-good-career"
 category: "career"

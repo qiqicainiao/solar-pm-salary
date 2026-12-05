@@ -1,5 +1,5 @@
 ---
-title: "Entry-Level Solar PM Salary: Starting Pay, Certificates, and Paths"
+title: "Entry-Level Solar PM Salary: Starting Pay and Paths"
 description: "Entry-level solar project manager pay for 0-2 years, which certificates help, and the realistic job paths that lead into project management."
 slug: "entry-level-solar-pm-salary"
 category: "guide"

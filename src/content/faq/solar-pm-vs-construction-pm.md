@@ -1,5 +1,5 @@
 ---
-title: "Solar PM vs Construction PM: What's the Difference?"
+title: "Solar PM vs Construction PM"
 description: "Solar and construction project managers share delivery skills but differ in technical scope, regulatory exposure and pay structure. Here is how they compare."
 slug: "solar-pm-vs-construction-pm"
 category: "roles"

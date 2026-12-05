@@ -1,5 +1,5 @@
 ---
-title: "What Questions Come Up in a Solar PM Interview?"
+title: "Solar PM Interview Questions"
 description: "Common solar project manager interview questions, how to present a project example, and what employers expect on safety, interconnection and vendors."
 slug: "solar-pm-interview-questions"
 category: "career"

@@ -1,5 +1,5 @@
 ---
-title: "Does a Solar PM Salary Include a Bonus?"
+title: "Does Solar PM Salary Include a Bonus?"
 description: "Does solar PM salary include a bonus? See how base, project bonus, equity, and allowances combine into total compensation, and what to verify."
 slug: "does-solar-pm-salary-include-bonus"
 category: "salary"
