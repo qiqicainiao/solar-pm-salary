@@ -68,7 +68,7 @@ const { narrow = false } = Astro.props;
   .vr-prose :global(li) {
     margin-bottom: var(--space-2);
   }
-  .vr-prose :global(a) {
+  .vr-prose :global(a:not([class])) {
     color: var(--brand);
     text-decoration: underline;
     text-underline-offset: 2px;
