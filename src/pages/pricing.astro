@@ -11,6 +11,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   <meta name="theme-color" content="#2563eb">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="canonical" href="https://solarpmlab.com/pricing">
+  <script type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebPage', name: 'Pricing | Solar PM Salary Benchmark', description: 'Solar PM Salary Benchmark pricing: 3 free lookups per day. Pro is $12/month or $90/year for unlimited lookups, exports and API access.', url: 'https://solarpmlab.com/pricing', inLanguage: 'en' })}></script>
 
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Solar PM Salary Benchmark">
@@ -20,9 +21,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   <meta property="og:image" content="https://solarpmlab.com/assets/og-image.png">
   <meta name="twitter:card" content="summary">
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/fonts/inter.css">
   <link rel="stylesheet" href="assets/css/tokens.css?v=2.0.1">
   <link rel="stylesheet" href="assets/css/base.css?v=1.8.0">
   <link rel="stylesheet" href="assets/css/solar-pm-salary.css?v=2.3.0">

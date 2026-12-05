@@ -72,6 +72,47 @@ function pickCookies(headerValue) {
   return out.join('; ');
 }
 
+/* ---------------------------------------------------------------- 边缘微缓存
+ *
+ * 只有**字节对所有人相同**的文件能进这里：SDK（/bff/js/vr-*.js）与 account 静态
+ * 文件（account.js / account-ui.css）。它们都带 ?v= 版本号，改版靠版本号失效。
+ *
+ * 为什么必须缓存：这三个文件每次访问都要 边缘 → 香港 API 一个往返，实测
+ * 1.0–1.5s（高峰 2.4s）；account-ui.css 还是 render-blocking 的 <link>，
+ * 于是"页面白屏一两秒"。缓存后同一 colo 内同一版本只付一次。
+ *
+ * 缓存键用完整 URL（含 ?v=），所以版本一变就是新键，不会读到旧字节。
+ * 失败静默降级：缓存不可用时退回原路径，绝不因为缓存问题让页面打不开。
+ */
+function edgeKey(request) {
+  return new Request(request.url, { method: 'GET' });
+}
+
+async function edgeHit(key) {
+  if (typeof caches === 'undefined' || !caches.default) return null;
+  try {
+    return (await caches.default.match(key)) || null;
+  } catch (e) {
+    return null;
+  }
+}
+
+async function edgeStore(key, response) {
+  if (typeof caches === 'undefined' || !caches.default) return;
+  try {
+    const store = new Response(response.clone().body, {
+      status: 200,
+      headers: new Headers(response.headers)
+    });
+    /* Cache API 只接受 max-age>0 的响应，且不接受 Vary: Cookie 这类按人变化的头。 */
+    store.headers.set('Cache-Control', 'public, max-age=2592000');
+    store.headers.delete('Vary');
+    await caches.default.put(key, store);
+  } catch (e) {
+    /* ignore */
+  }
+}
+
 function upstreamSetCookies(headers) {
   /* Workers: getSetCookie() keeps multiple Set-Cookie values separate; getAll() is the
      older spelling. Never use headers.get('set-cookie') — it comma-joins, and expires
@@ -101,6 +142,10 @@ async function proxySdk(request, origin) {
     });
   }
 
+  const key = edgeKey(request);
+  const cached = await edgeHit(key);
+  if (cached) return cached;
+
   const url = new URL(request.url);
   const controller = new AbortController();
   const timer = setTimeout(function () { controller.abort(); }, TIMEOUT_MS);
@@ -129,7 +174,7 @@ async function proxySdk(request, origin) {
     });
   }
 
-  return new Response(upstream.body, {
+  const out = new Response(upstream.body, {
     status: 200,
     headers: {
       'Content-Type': 'application/javascript; charset=utf-8',
@@ -137,6 +182,8 @@ async function proxySdk(request, origin) {
       'X-Content-Type-Options': 'nosniff'
     }
   });
+  await edgeStore(key, out);
+  return out;
 }
 
 /* Same-origin static Account UI assets. Mirrors proxySdk — two exact filenames,
@@ -148,6 +195,10 @@ async function proxyAccount(request, origin, fileConfig) {
       headers: { Allow: 'GET', 'Cache-Control': 'no-store' }
     });
   }
+
+  const key = edgeKey(request);
+  const cached = await edgeHit(key);
+  if (cached) return cached;
 
   const url = new URL(request.url);
   const controller = new AbortController();
@@ -174,7 +225,7 @@ async function proxyAccount(request, origin, fileConfig) {
     });
   }
 
-  return new Response(upstream.body, {
+  const out = new Response(upstream.body, {
     status: 200,
     headers: {
       'Content-Type': fileConfig.mime,
@@ -182,6 +233,8 @@ async function proxyAccount(request, origin, fileConfig) {
       'X-Content-Type-Options': 'nosniff'
     }
   });
+  await edgeStore(key, out);
+  return out;
 }
 
 /**

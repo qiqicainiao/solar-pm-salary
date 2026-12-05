@@ -1,0 +1,16 @@
+/* Inter 自托管（latin 子集，可变字重 100–900，48KB）。
+ *
+ * 2026-12-06：原来直接 <link> fonts.googleapis.com 的 css2 —— 在国内这个域名
+ * 经常不可达，而它是 render-blocking 样式表，浏览器要等它超时才继续渲染，
+ * 表现就是"打开白屏好几秒"。改成同源自托管后不再依赖任何第三方域名。
+ * font-display: swap 保证字体没到时先用系统字体渲染，不会出现隐形文字。 */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/inter-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+    U+FEFF, U+FFFD;
+}
