@@ -13,6 +13,7 @@ authorName: "Solar PM Salary Benchmark"
 intentLevel: "B"
 prefill:
   - { key: "role", value: "sales" }
+prefillPath: "/calc/_/sales"
 sources:
   - label: "BLS Occupational Outlook Handbook — Sales Occupations"
     url: "https://www.onetonline.org/find/"

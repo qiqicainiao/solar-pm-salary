@@ -97,6 +97,47 @@
   --ease-out: cubic-bezier(0, 0, 0.2, 1);
 }
 
+/* === V2 global aliases: shared UI also works outside .vr-ui === */
+:root {
+  --brand: var(--color-primary);
+  --brand-strong: var(--color-primary-hover);
+  --brand-weak: var(--color-primary-soft);
+  --bg: var(--bg-page);
+  --surface: var(--bg-elevated);
+  --surface-2: var(--bg-subtle);
+  --text: var(--text-primary);
+  --text-dim: var(--text-muted);
+  --border: var(--bg-border);
+  --ok: var(--color-success);
+  --warn: var(--color-warning);
+  --danger: var(--color-error);
+  --fs-xs: var(--font-xs);
+  --fs-sm: var(--font-sm);
+  --fs-base: var(--font-base);
+  --fs-lg: var(--font-lg);
+  --fs-xl: var(--font-xl);
+  --fs-2xl: var(--font-2xl);
+  --fs-3xl: var(--font-3xl);
+  --shadow-1: var(--shadow-xs);
+  --shadow-2: var(--shadow-card);
+  --measure: 68ch;
+  --container: var(--container-max);
+}
+
+/* F-08 page container: hub / long-tail pages share one 1080px grid. */
+.vr-container {
+  width: 100%;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: var(--space-4);
+}
+
+@media (min-width: 768px) {
+  .vr-container {
+    padding-inline: var(--space-6);
+  }
+}
+
 /* === Account UI theme override === solar-pm-salary Tailwind 蓝 */
 /* 有 --color-primary=#2563eb + --bg-elevated，account-ui.css 自动接入 */
 :root {

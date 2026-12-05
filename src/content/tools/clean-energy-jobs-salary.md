@@ -13,6 +13,7 @@ authorName: "Solar PM Salary Benchmark"
 intentLevel: "C"
 prefill:
   - { key: "role", value: "project-manager" }
+prefillPath: "/calc/_/project-manager"
 sources:
   - label: "BLS Occupational Outlook Handbook"
     url: "https://www.onetonline.org/find/"

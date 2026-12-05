@@ -1,0 +1,79 @@
+{
+  "schema": "faq-page-jsonld.v1",
+  "source": "src/content/toolbox",
+  "generated_from": "visible markdown FAQ section",
+  "pages": {
+    "city-salary": [
+      {
+        "name": "Is California really the highest-paying solar PM market?",
+        "text": "It is among the highest in this dataset, with an estimated median near $122,000. Other high-cost states and large utility-scale markets can land close to that figure, so use California as a reference point rather than an automatic ceiling."
+      },
+      {
+        "name": "Does Austin pay less than California for the same role?",
+        "text": "Yes in this comparison, by about eleven percent at the median. Austin still pays slightly above the national median because its construction market is active, but it does not carry the same cost-of-labor premium as California."
+      },
+      {
+        "name": "How much can a city change a solar PM offer?",
+        "text": "In these estimates, moving from the national median to California adds about sixteen percent, while Austin adds less than five percent. Experience, segment and certification can move an offer by more than location alone, so compare the full profile before accepting a city-based number."
+      },
+      {
+        "name": "Are these city figures official statistics?",
+        "text": "No. They start from a public occupational benchmark and apply static city adjustments used across this site. They are estimates for planning and negotiation practice, not survey results, not official statistics, and not an offer of employment."
+      }
+    ],
+    "role-salary": [
+      {
+        "name": "Is a construction manager paid more than a project manager?",
+        "text": "At the top of the range, yes in these estimates, because field risk and EPC schedule exposure command a premium. At the median the two roles overlap heavily, and a senior project manager with budget ownership can earn more than a site-based construction manager."
+      },
+      {
+        "name": "Is EV charging project management paid like solar?",
+        "text": "The ranges are close, with EV charging slightly lower at the bottom and similar at the top. EV work rewards interconnection and permitting experience, while solar rewards utility-scale delivery and storage commissioning, so the transferable skills matter more than the industry label."
+      },
+      {
+        "name": "Which role has the widest salary range?",
+        "text": "The solar construction manager has the widest estimated range in this comparison, from about $95,000 to $135,000. The spread reflects the difference between residential field supervision and utility-scale EPC work with travel and schedule penalties."
+      },
+      {
+        "name": "Can you switch between these roles without a pay cut?",
+        "text": "Often yes, because the ranges overlap and the underlying project skills transfer. A switch is easier when you can show delivered scope in the destination segment, such as interconnection milestones for EV work or storage commissioning for solar, rather than only the same title at a different employer."
+      }
+    ],
+    "salary-negotiation": [
+      {
+        "name": "Is it worth negotiating an entry-level solar PM offer?",
+        "text": "Yes, but the room is smaller. Ask for a clear review date and a defined travel allowance rather than a large base jump, and confirm what the first-year bonus actually pays before you compare it with a higher base."
+      },
+      {
+        "name": "Can you negotiate a bonus that has not paid yet?",
+        "text": "You can negotiate its terms. Ask for a guaranteed minimum in year one, a written payout formula and a proration rule for the month you join, then compare the expected cash with a higher base salary."
+      },
+      {
+        "name": "Should you tell an employer your current salary?",
+        "text": "You are not required to in most states, and it is usually better to give a range for the role you want. Anchoring on your current base can cap the offer before the scope discussion begins."
+      },
+      {
+        "name": "What if the offer already sits above the benchmark?",
+        "text": "Say so and accept quickly, but still confirm the bonus history, the travel expectations and the review date. An above-market base can still come with unpaid travel that reduces its real value."
+      }
+    ],
+    "salary-outlook": [
+      {
+        "name": "Will solar PM pay grow faster than inflation?",
+        "text": "The base case assumes growth slightly above two percent a year, which may or may not beat inflation in any given year. Senior utility-scale and storage roles face stronger scarcity, while entry and residential roles are more exposed to financing cycles, so the answer depends on segment."
+      },
+      {
+        "name": "Is the 2026–2030 outlook an official forecast?",
+        "text": "No. It is a static scenario built from a public occupational benchmark and a constant growth assumption. It is not an official forecast, not a statistical projection, and not a commitment by any employer to raise pay on this schedule."
+      },
+      {
+        "name": "Which city grows fastest in the outlook tool?",
+        "text": "The tool applies one growth rate to every city, so the ranking between cities does not change over time. California keeps its premium and Austin keeps its small advantage because the starting points differ, not because the growth rates differ."
+      },
+      {
+        "name": "Should you wait for 2030 to negotiate?",
+        "text": "No. Waiting does not guarantee a better offer, and the estimates are too uncertain to justify delaying a move. Use the trend to set a review date and to frame a multi-year conversation, but negotiate on the scope and local band you can verify today."
+      }
+    ]
+  }
+}

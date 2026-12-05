@@ -1,0 +1,26 @@
+---
+import IndexPage from '../index.astro';
+import { getCollection } from 'astro:content';
+import { parsePath } from '../../lib/routes/static-paths';
+
+export async function getStaticPaths() {
+  const [tools, faq] = await Promise.all([
+    getCollection('tools', ({ data }) => !data.noindex),
+    getCollection('faq', ({ data }) => !data.noindex),
+  ]);
+  const seen = new Map();
+  for (const entry of [...tools, ...faq]) {
+    const path = entry.data.prefillPath;
+    if (!path) continue;
+    const segments = path.replace(/^\/calc\//, '').replace(/\/$/, '');
+    if (!segments || seen.has(segments)) continue;
+    const parsed = parsePath(path);
+    if (!parsed.ok) throw new Error(`[calc] invalid prefillPath ${path}: ${parsed.reason}`);
+    seen.set(segments, parsed.values);
+  }
+  return [...seen.entries()].map(([segments, values]) => ({ params: { segments }, props: { values } }));
+}
+
+const values = Astro.props.values as Record<string, string>;
+---
+<IndexPage toolPrefill={values} calcMode />

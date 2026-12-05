@@ -13,6 +13,7 @@ authorName: "Solar PM Salary Benchmark"
 intentLevel: "B"
 prefill:
   - { key: "role", value: "energy-analyst" }
+prefillPath: "/calc/_/energy-analyst"
 sources:
   - label: "BLS Occupational Outlook Handbook — Business and Financial Occupations"
     url: "https://www.onetonline.org/find/"

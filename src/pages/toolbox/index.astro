@@ -1,0 +1,119 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ToolHead from '../../components/content/ToolHead.astro';
+import Breadcrumb from '../../components/ui/Breadcrumb.astro';
+import Button from '../../components/ui/Button.astro';
+import Card from '../../components/ui/Card.astro';
+import Notice from '../../components/ui/Notice.astro';
+import Prose from '../../components/content/Prose.astro';
+
+const entries = await getCollection('toolbox', ({ data }) => !data.noindex);
+const bySlug = new Map(entries.map((entry) => [entry.data.slug, entry]));
+
+const ICONS: Record<string, 'calculator' | 'comparison' | 'guide' | 'checklist'> = {
+  'salary-benchmark': 'calculator',
+  'role-salary': 'comparison',
+  'salary-outlook': 'guide',
+  'city-salary': 'comparison',
+  'salary-negotiation': 'checklist',
+};
+
+// Frozen V2-TOOL-SCOPE order: calculate → compare → decide → diagnose → deliver.
+const ORDER: { slug: string; href: string; step: string; cta: string; title?: string; description?: string }[] = [
+  { slug: 'salary-benchmark', href: '/', step: 'Calculate', cta: 'Start →', title: 'Salary benchmark calculator', description: 'Get P25, median and P75 solar PM salary ranges by state, experience band and certification.' },
+  { slug: 'role-salary', href: '/toolbox/role-salary/', step: 'Compare', cta: 'Compare →' },
+  { slug: 'salary-outlook', href: '/toolbox/salary-outlook/', step: 'Decide', cta: 'Decide →' },
+  { slug: 'city-salary', href: '/toolbox/city-salary/', step: 'Diagnose', cta: 'Diagnose →' },
+  { slug: 'salary-negotiation', href: '/toolbox/salary-negotiation/', step: 'Deliver', cta: 'Deliver →' },
+];
+
+const cards = ORDER.map((item) => {
+  const entry = bySlug.get(item.slug);
+  return {
+    href: item.href,
+    title: item.title ?? entry?.data.title ?? item.slug,
+    description: item.description ?? entry?.data.description ?? '',
+    icon: ICONS[item.slug] ?? 'doc',
+    cta: item.cta,
+    step: item.step,
+  };
+});
+
+const breadcrumb = [
+  { label: 'Home', href: '/' },
+  { label: 'Toolbox' },
+];
+---
+
+<BaseLayout siteConfigJs>
+  <Fragment slot="head">
+    <ToolHead
+      title="Solar PM Toolbox — Salary Decision Tools"
+      description="Five free solar PM salary tools: benchmark, city and role comparisons, a 2026–2030 outlook and a negotiation planner. All estimates."
+      path="/toolbox/"
+      breadcrumb={breadcrumb}
+    />
+  </Fragment>
+
+  <main class="vr-container">
+    <Prose>
+      <Breadcrumb items={breadcrumb} />
+      <h1>Solar PM toolbox</h1>
+      <p class="hub-lede">One loop for a solar PM offer: check the benchmark, compare cities and roles, judge the timing, then plan the negotiation. Every tool runs locally and is free to use.</p>
+
+      <Notice tone="info" title="Estimates, not official statistics">
+        <p>Salary ranges come from public occupational data plus clearly labeled static adjustments. They are estimates, not official statistics or offers of employment — always compare with the actual offer and current local postings.</p>
+      </Notice>
+
+      <ol class="hub-list">
+        {cards.map((card, index) => (
+          <li class="hub-list__item">
+            <Card href={card.href} title={card.title} icon={card.icon} cta={card.cta}>
+              <p class="hub-step">Step {index + 1} · {card.step}</p>
+              <p>{card.description}</p>
+            </Card>
+          </li>
+        ))}
+      </ol>
+
+      <p class="hub-next">
+        <Button href="/">Open the salary calculator →</Button>
+      </p>
+    </Prose>
+  </main>
+</BaseLayout>
+
+<style>
+  .hub-lede {
+    max-width: var(--measure);
+  }
+  .hub-list {
+    display: grid;
+    gap: var(--space-6) var(--space-4);
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    margin: var(--space-6) 0 var(--space-8);
+    padding: 0;
+    list-style: none;
+  }
+  .hub-list__item {
+    margin: 0;
+  }
+  .hub-list :global(.vr-card) {
+    height: 100%;
+  }
+  .hub-list :global(p) {
+    margin: 0;
+  }
+  .hub-step {
+    margin-bottom: var(--space-1) !important;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--brand);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .hub-next {
+    margin-top: var(--space-6);
+  }
+</style>

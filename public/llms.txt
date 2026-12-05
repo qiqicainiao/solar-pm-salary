@@ -11,6 +11,13 @@ Canonical origin: https://solarpmlab.com
 - [Terms of Service](https://solarpmlab.com/terms): acceptable use, intellectual property, disclaimers.
 - [Refund Policy](https://solarpmlab.com/refund): how refunds are handled once paid plans launch.
 
+## Toolbox pages
+- [Solar PM toolbox](https://solarpmlab.com/toolbox/): five free salary decision tools for a solar PM offer.
+- [City salary comparison](https://solarpmlab.com/toolbox/city-salary/): compare estimated P25/median/P75 across California, Austin and the national market.
+- [Role salary comparison](https://solarpmlab.com/toolbox/role-salary/): compare estimated ranges for solar PM, solar construction manager and EV charging PM roles.
+- [Salary outlook 2026–2030](https://solarpmlab.com/toolbox/salary-outlook/): a labeled base-case trend by city and year.
+- [Salary negotiation](https://solarpmlab.com/toolbox/salary-negotiation/): local floor, target range and negotiation scripts from a current offer and target.
+
 ## What this site is
 A free salary benchmark calculator for solar project managers, providing P25/median/P75 ranges by state, experience band, and certification. The calculator lives on the homepage.
 

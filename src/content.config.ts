@@ -31,6 +31,7 @@ const toolSchema = ({ image }: any) =>
         }),
       )
       .default([]),
+    prefillPath: z.string().regex(/^\//).optional(),
     sources: z
       .array(
         z.object({
@@ -43,6 +44,15 @@ const toolSchema = ({ image }: any) =>
       )
       .default([]),
     noindex: z.boolean().default(false),
+  });
+
+// V2 /toolbox/: same long-tail fields plus the frozen scene-tool contract.
+const toolboxSchema = ({ image }: any) =>
+  toolSchema({ image }).extend({
+    toolId: z.string().regex(/^[a-z0-9-]+$/),
+    sceneStep: z.enum(['diagnose', 'calculate', 'compare', 'decide', 'deliver', 'revisit']),
+    nextTool: z.string().nullable().default(null),
+    keywordEvidence: z.string().min(3),
   });
 
 const faqSchema = ({ image }: any) =>
@@ -77,6 +87,7 @@ const faqSchema = ({ image }: any) =>
         }),
       )
       .default([]),
+    prefillPath: z.string().regex(/^\//).optional(),
     sources: z
       .array(
         z.object({
@@ -99,5 +110,9 @@ export const collections = {
   faq: defineCollection({
     loader: glob({ pattern: '**/*.md', base: './src/content/faq' }),
     schema: faqSchema,
+  }),
+  toolbox: defineCollection({
+    loader: glob({ pattern: '**/*.md', base: './src/content/toolbox' }),
+    schema: toolboxSchema,
   }),
 };

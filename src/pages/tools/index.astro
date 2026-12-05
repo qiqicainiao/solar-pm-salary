@@ -28,6 +28,15 @@ const breadcrumb = [
   { label: 'Home', href: '/' },
   { label: 'Tools' },
 ];
+
+const ICON_BY_CATEGORY = {
+  calculator: 'calculator',
+  guide: 'guide',
+  faq: 'faq',
+  comparison: 'comparison',
+  template: 'doc',
+  checklist: 'checklist',
+} as const;
 ---
 
 <BaseLayout siteConfigJs>
@@ -40,7 +49,7 @@ const breadcrumb = [
     />
   </Fragment>
 
-  <main class="container">
+  <main class="vr-container">
     <Prose>
       <Breadcrumb items={breadcrumb} />
       <h1>All guides</h1>
@@ -51,7 +60,12 @@ const breadcrumb = [
           <h2 id={`cat-${group.category}`}>{group.category}</h2>
           <div class="vr-grid">
             {group.items.map((entry) => (
-              <Card href={`/tools/${entry.id}`} title={entry.data.title}>
+              <Card
+                href={`/tools/${entry.id}`}
+                title={entry.data.title}
+                icon={ICON_BY_CATEGORY[entry.data.category as keyof typeof ICON_BY_CATEGORY] ?? 'doc'}
+                cta="Start →"
+              >
                 <p>{entry.data.description}</p>
                 <p class="vr-card-meta">{entry.data.tags.join(' · ')}</p>
               </Card>
@@ -66,8 +80,8 @@ const breadcrumb = [
 <style>
   .vr-grid {
     display: grid;
-    gap: var(--space-4);
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: var(--space-6) var(--space-4);
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
     margin-bottom: var(--space-8);
   }
   .vr-grid :global(p) {

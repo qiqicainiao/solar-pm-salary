@@ -9,6 +9,12 @@ import SalaryHistoryList from '../components/salary/SalaryHistoryList.astro';
 import CitySalaryTable from '../components/salary/CitySalaryTable.astro';
 import CompanySalaryCard from '../components/salary/CompanySalaryCard.astro';
 
+interface Props {
+  toolPrefill?: Record<string, string> | null;
+  calcMode?: boolean;
+}
+const { toolPrefill = null, calcMode = false } = Astro.props;
+
 const aEntries = (await getCollection('tools', ({ data }) => !data.noindex))
   .filter((e) => e.data.intentLevel === 'A')
   .slice(0, 3);
@@ -79,7 +85,7 @@ const jsonLd = `
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Solar PM Salary Calculator — Pay by State & Certification</title>
   <meta name="description" content="Solar Project Manager salary ranges (P25, median, P75) by U.S. state, experience, and certification — PMP, NABCEP, OSHA 30. Free 2026 benchmark calculator.">
-  <meta name="robots" content="index, follow">
+  <meta name="robots" content={calcMode ? 'noindex, follow' : 'index, follow'}>
   <meta name="theme-color" content="#2563eb">
   <link rel="canonical" href="https://solarpmlab.com/">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
@@ -102,9 +108,9 @@ const jsonLd = `
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="assets/css/tokens.css?v=2.0.0">
-  <link rel="stylesheet" href="assets/css/base.css?v=2.0.0">
-  <link rel="stylesheet" href="assets/css/solar-pm-salary.css?v=2.2.0">
+  <link rel="stylesheet" href="/assets/css/tokens.css?v=2.0.1">
+  <link rel="stylesheet" href="/assets/css/base.css?v=2.0.0">
+  <link rel="stylesheet" href="/assets/css/solar-pm-salary.css?v=2.2.0">
   <script is:inline src="/bff/js/vr-solar-pm-salary.js?v=3.0.0" data-vr-site="solar-pm-salary" defer></script>
 
   <!-- JSON-LD -->
@@ -179,6 +185,7 @@ const jsonLd = `
       </form>
 
       <p class="quota-line" id="solar-prefill-note" hidden></p>
+    {toolPrefill && <script type="application/json" id="vr-prefill-data" set:html={JSON.stringify(toolPrefill)}></script>}
 
       <!-- Free quota: used/remaining come from the server; never adjust them client-side. -->
       <p class="quota-line" id="quota-line" hidden></p>
@@ -235,7 +242,7 @@ const jsonLd = `
         <p class="home-guides__lede">Solar PM salary guides by city, experience and certification.</p>
         <div class="home-guides__grid">
           {aEntries.map((entry) => (
-            <Card href={`/tools/${entry.id}`} title={entry.data.title}>
+            <Card href={`/tools/${entry.id}`} title={entry.data.title} icon="guide" cta="Read →">
               <p>{entry.data.description}</p>
             </Card>
           ))}
@@ -247,8 +254,8 @@ const jsonLd = `
 
 <style>
   .home-guides { margin-block: var(--space-8); }
-  .home-guides h2 { margin: 0 0 var(--space-2); font-size: 1.375rem; }
-  .home-guides__lede { margin: 0 0 var(--space-4); color: var(--text-dim); max-width: 60ch; }
-  .home-guides__grid { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  .home-guides h2 { margin: 0 0 var(--space-2); font-size: var(--fs-2xl); }
+  .home-guides__lede { margin: 0 0 var(--space-4); color: var(--text-dim); max-width: var(--measure); }
+  .home-guides__grid { display: grid; gap: var(--space-6) var(--space-4); grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
   .home-guides__grid :global(p) { margin: 0; }
 </style>

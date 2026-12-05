@@ -13,6 +13,7 @@ authorName: "Solar PM Salary Benchmark"
 intentLevel: "B"
 prefill:
   - { key: "role", value: "project-manager" }
+prefillPath: "/calc/_/project-manager"
 sources:
   - label: "Alternative Fuels Data Center — U.S. DOE"
     url: "https://afdc.energy.gov/"

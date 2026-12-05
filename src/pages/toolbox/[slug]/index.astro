@@ -1,0 +1,109 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ToolHead from '../../../components/content/ToolHead.astro';
+import Breadcrumb from '../../../components/ui/Breadcrumb.astro';
+import Button from '../../../components/ui/Button.astro';
+import CiteBlock from '../../../components/ui/CiteBlock.astro';
+import Notice from '../../../components/ui/Notice.astro';
+import Prose from '../../../components/content/Prose.astro';
+import CitySalaryTool from '../../../components/toolbox/CitySalaryTool.astro';
+import RoleSalaryTool from '../../../components/toolbox/RoleSalaryTool.astro';
+import SalaryOutlookTool from '../../../components/toolbox/SalaryOutlookTool.astro';
+import SalaryNegotiationTool from '../../../components/toolbox/SalaryNegotiationTool.astro';
+import toolboxFaqJson from '../../../data/toolbox-faq-jsonld.generated.json';
+
+const TOOL_COMPONENTS: Record<string, any> = {
+  'city-salary': CitySalaryTool,
+  'role-salary': RoleSalaryTool,
+  'salary-outlook': SalaryOutlookTool,
+  'salary-negotiation': SalaryNegotiationTool,
+};
+
+export async function getStaticPaths() {
+  const entries = await getCollection('toolbox', ({ data }) => !data.noindex);
+  return entries.map((entry) => {
+    if (entry.data.slug !== entry.id) {
+      throw new Error(`[toolbox] slug mismatch: "${entry.id}.md" declares slug "${entry.data.slug}"`);
+    }
+    return { params: { slug: entry.id }, props: { entry } };
+  });
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const { title, description, datePublished, dateModified, authorName, sources } = entry.data;
+const Tool = TOOL_COMPONENTS[entry.id];
+if (!Tool) {
+  throw new Error(`[toolbox] no local tool component registered for "${entry.id}"`);
+}
+
+const path = `/toolbox/${entry.id}/`;
+const breadcrumb = [
+  { label: 'Home', href: '/' },
+  { label: 'Toolbox', href: '/toolbox/' },
+  { label: title },
+];
+
+const faq: { name: string; text: string }[] =
+  (toolboxFaqJson.pages as Record<string, { name: string; text: string }[]>)[entry.id] || [];
+---
+
+<BaseLayout siteConfigJs>
+  <Fragment slot="head">
+    <ToolHead
+      title={title}
+      description={description}
+      path={path}
+      breadcrumb={breadcrumb}
+      datePublished={datePublished}
+      dateModified={dateModified}
+      authorName={authorName}
+      citations={sources.map((s) => ({ label: s.label, url: s.url }))}
+      faq={faq}
+    />
+  </Fragment>
+
+  <main class="vr-container">
+    <Prose narrow>
+      <Breadcrumb items={breadcrumb} />
+      <h1>{title}</h1>
+      <p class="tool-lede">{description}</p>
+
+      <Notice tone="info" title="Estimates, not official statistics">
+        <p>All salary figures on this page are estimates from public occupational data and clearly labeled static adjustments. They are not official statistics, not a survey, and not an offer of employment. Confirm against your actual offer and current local postings.</p>
+      </Notice>
+
+      <Tool />
+
+      {sources.map((s) => (
+        <CiteBlock
+          source={s.url}
+          sourceLabel={s.label}
+          scope={s.scope}
+          updated={s.updated}
+          version={s.version}
+        />
+      ))}
+
+      <Content />
+
+      <p class="tool-next">
+        <Button href="/" variant="secondary">Open the salary calculator →</Button>
+        <Button href="/toolbox/" variant="secondary">Back to toolbox →</Button>
+      </p>
+    </Prose>
+  </main>
+</BaseLayout>
+
+<style>
+  .tool-lede {
+    color: var(--text-dim);
+  }
+  .tool-next {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-8);
+  }
+</style>

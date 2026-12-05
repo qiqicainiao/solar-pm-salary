@@ -14,6 +14,7 @@ intentLevel: "B"
 prefill:
   - { key: "city", value: "california" }
   - { key: "role", value: "project-manager" }
+prefillPath: "/calc/california/project-manager"
 sources:
   - label: "BLS OEWS — Construction Managers (11-9021)"
     url: "https://www.onetonline.org/link/summary/11-9021.00"

@@ -27,10 +27,7 @@ const relatedTools = entry.data.related
 
 const { title, description, questions, prefill, sources, datePublished, dateModified, authorName, category } = entry.data;
 const path = `/faq/${entry.id}`;
-const prefillQuery = prefill
-  .map((item) => `${encodeURIComponent(item.key)}=${encodeURIComponent(item.value)}`)
-  .join('&');
-const ctaHref = prefillQuery ? `/?${prefillQuery}` : '/';
+const ctaHref = entry.data.prefillPath ?? '/';
 
 const CATEGORY_LABELS: Record<string, string> = {
   roles: 'Role and scope',

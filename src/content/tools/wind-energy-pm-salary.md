@@ -14,6 +14,7 @@ intentLevel: "B"
 prefill:
   - { key: "role", value: "project-manager" }
   - { key: "yoe_band", value: "2-5" }
+prefillPath: "/calc/_/project-manager/2-5"
 sources:
   - label: "BLS OEWS — Construction Managers (11-9021)"
     url: "https://www.onetonline.org/link/summary/11-9021.00"

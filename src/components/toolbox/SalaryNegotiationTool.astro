@@ -1,0 +1,173 @@
+---
+// V2 /toolbox/salary-negotiation: local rules only (floor, target range, scripts).
+import Field from '../ui/Field.astro';
+import Button from '../ui/Button.astro';
+---
+<section class="vr-ui neg-tool" id="neg-tool" aria-labelledby="neg-tool-title">
+  <h2 id="neg-tool-title" class="neg-tool__title">Build a negotiation plan</h2>
+  <p class="neg-tool__lede">Enter the current offer and your target base. Floor, range and scripts are calculated in your browser; nothing is uploaded.</p>
+
+  <form class="neg-tool__form" id="neg-form" novalidate>
+    <div class="neg-tool__grid">
+      <Field label="Current base offer (USD/yr)" id="neg-current">
+        <input id="neg-current" type="number" min="0" step="1000" inputmode="numeric" placeholder="105000">
+      </Field>
+      <Field label="Target base (USD/yr)" id="neg-target">
+        <input id="neg-target" type="number" min="0" step="1000" inputmode="numeric" placeholder="118000">
+      </Field>
+      <Field label="Walk-away floor (optional)" id="neg-walk">
+        <input id="neg-walk" type="number" min="0" step="1000" inputmode="numeric" placeholder="Leave blank to use the local rule">
+      </Field>
+    </div>
+    <Button type="submit">Build my plan</Button>
+  </form>
+
+  <div id="neg-tool-result" class="neg-tool__result" aria-live="polite"></div>
+  <p class="neg-tool__note">Local heuristics, not official statistics or a guaranteed outcome. Keep every agreed change in the written offer before you resign.</p>
+</section>
+
+<style>
+  .neg-tool {
+    margin-block: var(--space-8);
+    padding: var(--space-6);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+  }
+  .neg-tool__title {
+    margin: 0 0 var(--space-1);
+    font-size: var(--fs-xl);
+  }
+  .neg-tool__lede,
+  .neg-tool__note {
+    margin: 0 0 var(--space-4);
+    color: var(--text-dim);
+    font-size: 0.875rem;
+  }
+  .neg-tool__note {
+    margin: var(--space-4) 0 0;
+  }
+  .neg-tool__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: var(--space-4);
+    margin-bottom: var(--space-4);
+  }
+  .neg-tool__result {
+    min-height: 1px;
+  }
+  .neg-tool :global(.neg-summary) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+  }
+  .neg-tool :global(.neg-summary__item) {
+    padding: var(--space-3) var(--space-4);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+  }
+  .neg-tool :global(.neg-summary__label) {
+    display: block;
+    font-size: 0.8125rem;
+    color: var(--text-dim);
+  }
+  .neg-tool :global(.neg-summary__value) {
+    display: block;
+    margin-top: var(--space-1);
+    font-size: var(--fs-lg);
+    font-weight: 600;
+    color: var(--text);
+  }
+  .neg-tool :global(.neg-scripts) {
+    margin: 0 0 var(--space-3);
+    padding-left: var(--space-6);
+    color: var(--text-dim);
+    line-height: 1.6;
+  }
+  .neg-tool :global(.neg-scripts li) {
+    margin-bottom: var(--space-2);
+  }
+  .neg-tool :global(.tool-hint) {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--text-dim);
+  }
+  .neg-tool :global(.tool-warn) {
+    margin: 0 0 var(--space-3);
+    font-size: 0.875rem;
+    color: var(--warn);
+  }
+</style>
+
+<script>
+  import { formatUSD, pctChange } from '../../lib/salary/salary-math';
+
+  const form = document.getElementById('neg-form') as HTMLFormElement | null;
+  const result = document.getElementById('neg-tool-result');
+  const read = (id: string): number => {
+    const el = document.getElementById(id) as HTMLInputElement | null;
+    if (!el) return 0;
+    const value = parseFloat(el.value);
+    return Number.isFinite(value) && value > 0 ? value : 0;
+  };
+  const roundK = (value: number) => Math.round(value / 1000) * 1000;
+
+  function render() {
+    if (!result) return;
+    const current = read('neg-current');
+    const target = read('neg-target');
+    const walkAway = read('neg-walk');
+    if (!current || !target) {
+      result.innerHTML = '<p class="tool-hint">Enter your current offer and target base to build a floor, a range and five scripts.</p>';
+      return;
+    }
+
+    const hasRaise = target > current;
+    const ruleFloor = Math.max(roundK(current * 1.03), current + 3000);
+    let floor = walkAway > 0 ? walkAway : ruleFloor;
+    floor = Math.min(Math.max(floor, current), Math.max(target, current));
+    const low = hasRaise ? Math.max(floor, roundK(target * 0.94)) : current;
+    const high = hasRaise ? Math.max(target, roundK(target * 1.06)) : current;
+    const gap = target - current;
+    const gapPct = pctChange(current, target);
+
+    const warn = hasRaise
+      ? ''
+      : '<p class="tool-warn">Your target is not above the current offer. Set a target above the current base to negotiate an increase.</p>';
+
+    const scripts = [
+      `Thanks for the offer. Based on the scope here — budget ownership, utility coordination and the local range for this role — I am targeting ${formatUSD(low)} to ${formatUSD(high)} in base.`,
+      `The work I have delivered in this segment supports the top of that range. Within the current band, can we align the base to ${formatUSD(target)} so the package reflects the scope I would own?`,
+      `If the base band is fixed for this level, I would like to look at signing cash, a guaranteed first-year bonus, or a written review at six months with a defined target.`,
+      `If ${formatUSD(target)} is not possible, what is the closest base the band allows, and can we close the gap with a one-time payment or a paid travel allowance?`,
+      `I am comparing this with another option. If we can reach ${formatUSD(floor)} in base, I am ready to move forward and confirm the details in the written offer.`,
+    ];
+
+    result.innerHTML = `
+      ${warn}
+      <div class="neg-summary">
+        <div class="neg-summary__item">
+          <span class="neg-summary__label">Walk-away floor</span>
+          <span class="neg-summary__value">${formatUSD(floor)}</span>
+        </div>
+        <div class="neg-summary__item">
+          <span class="neg-summary__label">Target range</span>
+          <span class="neg-summary__value">${formatUSD(low)}–${formatUSD(high)}</span>
+        </div>
+        <div class="neg-summary__item">
+          <span class="neg-summary__label">Gap vs current</span>
+          <span class="neg-summary__value">${gap === 0 ? '—' : `${gap > 0 ? '+' : '-'}${formatUSD(Math.abs(gap))} (${gapPct >= 0 ? '+' : ''}${gapPct.toFixed(1)}%)`}</span>
+        </div>
+      </div>
+      <h3>Five scripts for this conversation</h3>
+      <ol class="neg-scripts">${scripts.map((script) => `<li>${script}</li>`).join('')}</ol>
+      <p class="tool-hint">Floor rule: the higher of a 3% increase or +$3,000 over the current base, capped at your target. Your walk-away number overrides the rule. Estimates and practice only.</p>`;
+  }
+
+  form?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    render();
+  });
+</script>

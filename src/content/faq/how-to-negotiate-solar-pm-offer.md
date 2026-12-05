@@ -21,6 +21,7 @@ prefill:
   - { key: "city", value: "austin" }
   - { key: "yoe_band", value: "3-5" }
   - { key: "role", value: "project-manager" }
+prefillPath: "/calc/austin/project-manager/3-5"
 sources:
   - label: "U.S. Bureau of Labor Statistics"
     url: "https://www.onetonline.org/"

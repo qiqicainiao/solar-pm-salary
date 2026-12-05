@@ -1,0 +1,140 @@
+---
+// V2 /toolbox/role-salary: local-only two-role range comparison. No fetch, no API.
+import Field from '../ui/Field.astro';
+import { ROLE_BENCHMARKS } from '../../lib/toolbox/salary-data';
+---
+<section class="vr-ui role-tool" id="role-tool" aria-labelledby="role-tool-title">
+  <h2 id="role-tool-title" class="role-tool__title">Compare two roles</h2>
+  <p class="role-tool__lede">Estimated national base ranges. Calculated in your browser; nothing is uploaded.</p>
+
+  <div class="role-tool__grid">
+    <Field label="Role A" id="role-a">
+      <select id="role-a">
+        {ROLE_BENCHMARKS.map((role) => (
+          <option value={role.id} selected={role.id === 'solar-pm'}>{role.label}</option>
+        ))}
+      </select>
+    </Field>
+    <Field label="Role B" id="role-b">
+      <select id="role-b">
+        {ROLE_BENCHMARKS.map((role) => (
+          <option value={role.id} selected={role.id === 'construction-manager'}>{role.label}</option>
+        ))}
+      </select>
+    </Field>
+  </div>
+
+  <div id="role-tool-result" class="role-tool__result" aria-live="polite"></div>
+  <p class="role-tool__note">Ranges are estimates built from public occupational data plus a role overlay. Not official statistics; compare the actual scope of each role before using a title-based number.</p>
+</section>
+
+<style>
+  .role-tool {
+    margin-block: var(--space-8);
+    padding: var(--space-6);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+  }
+  .role-tool__title {
+    margin: 0 0 var(--space-1);
+    font-size: var(--fs-xl);
+  }
+  .role-tool__lede,
+  .role-tool__note {
+    margin: 0 0 var(--space-4);
+    color: var(--text-dim);
+    font-size: 0.875rem;
+  }
+  .role-tool__note {
+    margin: var(--space-4) 0 0;
+  }
+  .role-tool__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: var(--space-4);
+    margin-bottom: var(--space-4);
+  }
+  .role-tool__result {
+    min-height: 1px;
+    overflow-x: auto;
+  }
+  .role-tool :global(.tool-table) {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+    margin-bottom: var(--space-3);
+  }
+  .role-tool :global(.tool-table caption) {
+    padding: 0 0 var(--space-2);
+    text-align: left;
+    font-weight: 600;
+    color: var(--text-dim);
+  }
+  .role-tool :global(.tool-table th),
+  .role-tool :global(.tool-table td) {
+    padding: var(--space-2) var(--space-3);
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+  }
+  .role-tool :global(.tool-table th) {
+    background: var(--surface-2);
+    font-weight: 600;
+  }
+  .role-tool :global(.tool-diff) {
+    margin: 0;
+    font-size: 0.9375rem;
+    color: var(--text);
+  }
+  .role-tool :global(.tool-role-note) {
+    font-size: 0.8125rem;
+    color: var(--text-dim);
+  }
+</style>
+
+<script>
+  import { formatUSD } from '../../lib/salary/salary-math';
+  import { ROLE_BENCHMARKS } from '../../lib/toolbox/salary-data';
+
+  const selectA = document.getElementById('role-a') as HTMLSelectElement | null;
+  const selectB = document.getElementById('role-b') as HTMLSelectElement | null;
+  const result = document.getElementById('role-tool-result');
+  const find = (id: string) => ROLE_BENCHMARKS.find((role) => role.id === id) ?? ROLE_BENCHMARKS[0];
+  const midpoint = (band: { p25: number; p75: number }) => Math.round((band.p25 + band.p75) / 2);
+
+  function render() {
+    if (!selectA || !selectB || !result) return;
+    const a = find(selectA.value);
+    const b = find(selectB.value);
+    const diffLow = b.p25 - a.p25;
+    const diffHigh = b.p75 - a.p75;
+    const midDiff = midpoint(b) - midpoint(a);
+    const sign = (value: number) => (value > 0 ? '+' : value < 0 ? '-' : '±') + formatUSD(Math.abs(value));
+    const summary = midDiff === 0
+      ? `${b.label} and ${a.label} have the same estimated range midpoint.`
+      : `${b.label} sits ${sign(midDiff)} at the range midpoint versus ${a.label} (P25 ${sign(diffLow)}, P75 ${sign(diffHigh)}).`;
+
+    const rows = [a, b].map((role) => `
+      <tr>
+        <td>${role.label}<br><span class="tool-role-note">${role.note}</span></td>
+        <td>${formatUSD(role.p25)}</td>
+        <td>${formatUSD(role.p75)}</td>
+        <td>${formatUSD(midpoint(role))}</td>
+      </tr>`).join('');
+
+    result.innerHTML = `
+      <table class="tool-table">
+        <caption>Estimated national base salary range</caption>
+        <thead>
+          <tr><th scope="col">Role</th><th scope="col">P25</th><th scope="col">P75</th><th scope="col">Range midpoint</th></tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+      <p class="tool-diff">${summary}</p>`;
+  }
+
+  selectA?.addEventListener('change', render);
+  selectB?.addEventListener('change', render);
+  render();
+</script>

@@ -11,10 +11,29 @@ const { narrow = false } = Astro.props;
   <slot />
 </article>
 
+<script>
+  // Keep horizontally scrollable data tables keyboard reachable (axe: scrollable-region-focusable).
+  const syncTables = () => {
+    document.querySelectorAll('.vr-prose table').forEach((table) => {
+      if (table.scrollWidth > table.clientWidth + 1) {
+        table.setAttribute('tabindex', '0');
+        table.setAttribute('aria-label', 'Scrollable data table');
+      } else {
+        table.removeAttribute('tabindex');
+        table.removeAttribute('aria-label');
+      }
+    });
+  };
+  syncTables();
+  window.addEventListener('resize', syncTables, { passive: true });
+</script>
+
 <style>
   .vr-prose {
     padding-block: var(--space-8);
+    font-size: var(--fs-base);
     line-height: 1.7;
+    color: var(--text-dim);
   }
   .vr-prose--narrow {
     max-width: var(--measure);
@@ -22,38 +41,48 @@ const { narrow = false } = Astro.props;
   }
   .vr-prose :global(h1) {
     margin: 0 0 var(--space-4);
-    font-size: clamp(1.75rem, 4vw, 2.25rem);
+    font-size: var(--fs-3xl);
     line-height: 1.2;
   }
   .vr-prose :global(h2) {
     margin: var(--space-8) 0 var(--space-3);
-    font-size: 1.375rem;
+    font-size: var(--fs-2xl);
     line-height: 1.3;
   }
   .vr-prose :global(h3) {
     margin: var(--space-6) 0 var(--space-2);
-    font-size: 1.125rem;
+    font-size: var(--fs-lg);
     line-height: 1.35;
+  }
+  @media (max-width: 600px) {
+    .vr-prose :global(h1) {
+      font-size: var(--fs-2xl);
+    }
   }
   .vr-prose :global(p),
   .vr-prose :global(ul),
   .vr-prose :global(ol) {
+    max-width: var(--measure);
     margin: 0 0 var(--space-4);
-    color: var(--text-dim);
   }
   .vr-prose :global(li) {
     margin-bottom: var(--space-2);
   }
   .vr-prose :global(a) {
     color: var(--brand);
+    text-decoration: underline;
+    text-underline-offset: 2px;
   }
   .vr-prose :global(blockquote) {
     margin: 0 0 var(--space-4);
     padding: var(--space-3) var(--space-4);
     border-left: 4px solid var(--brand);
     background: var(--surface-2);
-    color: var(--text-dim);
+    color: var(--text);
     font-size: 0.875rem;
+  }
+  .vr-prose :global(blockquote p) {
+    color: var(--text);
   }
   .vr-prose :global(table) {
     display: block;
@@ -73,9 +102,6 @@ const { narrow = false } = Astro.props;
   .vr-prose :global(th) {
     background: var(--surface-2);
     color: var(--text);
-  }
-  .vr-prose :global(td) {
-    color: var(--text-dim);
   }
   .vr-prose :global(strong) {
     color: var(--text);

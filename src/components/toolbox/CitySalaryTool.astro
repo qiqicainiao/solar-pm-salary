@@ -1,0 +1,133 @@
+---
+// V2 /toolbox/city-salary: local-only two-city comparison. No fetch, no API.
+import Field from '../ui/Field.astro';
+import { CITY_BENCHMARKS } from '../../lib/toolbox/salary-data';
+---
+<section class="vr-ui city-tool" id="city-tool" aria-labelledby="city-tool-title">
+  <h2 id="city-tool-title" class="city-tool__title">Compare two cities</h2>
+  <p class="city-tool__lede">Estimated base salary for 2–5 years of experience. Calculated in your browser; nothing is uploaded.</p>
+
+  <div class="city-tool__grid">
+    <Field label="City A" id="city-a">
+      <select id="city-a">
+        {CITY_BENCHMARKS.map((city) => (
+          <option value={city.id} selected={city.id === 'national'}>{city.label}</option>
+        ))}
+      </select>
+    </Field>
+    <Field label="City B" id="city-b">
+      <select id="city-b">
+        {CITY_BENCHMARKS.map((city) => (
+          <option value={city.id} selected={city.id === 'california'}>{city.label}</option>
+        ))}
+      </select>
+    </Field>
+  </div>
+
+  <div id="city-tool-result" class="city-tool__result" aria-live="polite"></div>
+  <p class="city-tool__note">Estimates only, based on public occupational data and static city adjustments. Not official statistics; confirm against live local postings and your actual offer.</p>
+</section>
+
+<style>
+  .city-tool {
+    margin-block: var(--space-8);
+    padding: var(--space-6);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+  }
+  .city-tool__title {
+    margin: 0 0 var(--space-1);
+    font-size: var(--fs-xl);
+  }
+  .city-tool__lede,
+  .city-tool__note {
+    margin: 0 0 var(--space-4);
+    color: var(--text-dim);
+    font-size: 0.875rem;
+  }
+  .city-tool__note {
+    margin: var(--space-4) 0 0;
+  }
+  .city-tool__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: var(--space-4);
+    margin-bottom: var(--space-4);
+  }
+  .city-tool__result {
+    min-height: 1px;
+    overflow-x: auto;
+  }
+  .city-tool :global(.tool-table) {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+    margin-bottom: var(--space-3);
+  }
+  .city-tool :global(.tool-table caption) {
+    padding: 0 0 var(--space-2);
+    text-align: left;
+    font-weight: 600;
+    color: var(--text-dim);
+  }
+  .city-tool :global(.tool-table th),
+  .city-tool :global(.tool-table td) {
+    padding: var(--space-2) var(--space-3);
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+  }
+  .city-tool :global(.tool-table th) {
+    background: var(--surface-2);
+    font-weight: 600;
+  }
+  .city-tool :global(.tool-diff) {
+    margin: 0;
+    font-size: 0.9375rem;
+    color: var(--text);
+  }
+</style>
+
+<script>
+  import { formatUSD, pctChange } from '../../lib/salary/salary-math';
+  import { CITY_BENCHMARKS } from '../../lib/toolbox/salary-data';
+
+  const selectA = document.getElementById('city-a') as HTMLSelectElement | null;
+  const selectB = document.getElementById('city-b') as HTMLSelectElement | null;
+  const result = document.getElementById('city-tool-result');
+  const find = (id: string) => CITY_BENCHMARKS.find((city) => city.id === id) ?? CITY_BENCHMARKS[0];
+
+  function render() {
+    if (!selectA || !selectB || !result) return;
+    const a = find(selectA.value);
+    const b = find(selectB.value);
+    const diff = b.median - a.median;
+    const pct = pctChange(a.median, b.median);
+    const diffText = diff === 0
+      ? `${b.label} has the same estimated median as ${a.label}.`
+      : `${b.label} median is ${formatUSD(Math.abs(diff))} (${Math.abs(pct).toFixed(1)}%) ${diff > 0 ? 'higher' : 'lower'} than the ${a.label} median.`;
+
+    const rows = [a, b].map((city) => `
+      <tr>
+        <td>${city.label}</td>
+        <td>${formatUSD(city.p25)}</td>
+        <td>${formatUSD(city.median)}</td>
+        <td>${formatUSD(city.p75)}</td>
+      </tr>`).join('');
+
+    result.innerHTML = `
+      <table class="tool-table">
+        <caption>Estimated base salary, 2–5 years of experience</caption>
+        <thead>
+          <tr><th scope="col">Market</th><th scope="col">P25</th><th scope="col">Median</th><th scope="col">P75</th></tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+      <p class="tool-diff">${diffText}</p>`;
+  }
+
+  selectA?.addEventListener('change', render);
+  selectB?.addEventListener('change', render);
+  render();
+</script>

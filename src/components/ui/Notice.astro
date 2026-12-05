@@ -20,6 +20,7 @@ const { tone = 'info', title } = Astro.props;
     border-left-width: 4px;
     border-radius: var(--radius-sm);
     background: var(--surface-2);
+    color: var(--text);
     line-height: 1.6;
   }
   .vr-notice--info {
@@ -33,7 +34,11 @@ const { tone = 'info', title } = Astro.props;
   }
   .vr-notice__title {
     margin: 0 0 var(--space-1);
+    color: var(--text);
     font-weight: 600;
+  }
+  .vr-notice__body :global(p) {
+    color: var(--text);
   }
   .vr-notice__body > :global(:first-child) {
     margin-top: 0;

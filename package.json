@@ -5,9 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build && node scripts/emit-csp-hashes.mjs",
     "preview": "astro preview",
-    "design:lint": "node scripts/design-lint.mjs"
+    "design:lint": "node scripts/design-lint.mjs",
+    "verify:paths": "node ../scripts/verify-static-paths.mjs"
   },
   "dependencies": {
     "astro": "7.4.11",

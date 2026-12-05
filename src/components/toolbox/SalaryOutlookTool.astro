@@ -1,0 +1,141 @@
+---
+// V2 /toolbox/salary-outlook: static scenario table (2026–2030). No fetch, no API.
+import Field from '../ui/Field.astro';
+import { CITY_BENCHMARKS, OUTLOOK } from '../../lib/toolbox/salary-data';
+const years = Array.from({ length: OUTLOOK.endYear - OUTLOOK.startYear + 1 }, (_, i) => OUTLOOK.startYear + i);
+---
+<section class="vr-ui outlook-tool" id="outlook-tool" aria-labelledby="outlook-tool-title">
+  <h2 id="outlook-tool-title" class="outlook-tool__title">2026–2030 salary outlook</h2>
+  <p class="outlook-tool__lede">Pick a market and a year to highlight it in the base-case trend. Calculated in your browser from static estimates.</p>
+
+  <div class="outlook-tool__grid">
+    <Field label="Market" id="outlook-city">
+      <select id="outlook-city">
+        {CITY_BENCHMARKS.map((city) => (
+          <option value={city.id} selected={city.id === 'national'}>{city.label}</option>
+        ))}
+      </select>
+    </Field>
+    <Field label="Highlight year" id="outlook-year">
+      <select id="outlook-year">
+        {years.map((year) => (
+          <option value={String(year)} selected={year === OUTLOOK.startYear}>{year}</option>
+        ))}
+      </select>
+    </Field>
+  </div>
+
+  <div id="outlook-tool-result" class="outlook-tool__result" aria-live="polite"></div>
+  <p class="outlook-tool__note">Base-case scenario at a constant growth assumption, not a forecast or official statistics. Direction only; confirm with live postings before acting.</p>
+</section>
+
+<style>
+  .outlook-tool {
+    margin-block: var(--space-8);
+    padding: var(--space-6);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+  }
+  .outlook-tool__title {
+    margin: 0 0 var(--space-1);
+    font-size: var(--fs-xl);
+  }
+  .outlook-tool__lede,
+  .outlook-tool__note {
+    margin: 0 0 var(--space-4);
+    color: var(--text-dim);
+    font-size: 0.875rem;
+  }
+  .outlook-tool__note {
+    margin: var(--space-4) 0 0;
+  }
+  .outlook-tool__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: var(--space-4);
+    margin-bottom: var(--space-4);
+  }
+  .outlook-tool__result {
+    min-height: 1px;
+    overflow-x: auto;
+  }
+  .outlook-tool :global(.tool-table) {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+    margin-bottom: var(--space-3);
+  }
+  .outlook-tool :global(.tool-table caption) {
+    padding: 0 0 var(--space-2);
+    text-align: left;
+    font-weight: 600;
+    color: var(--text-dim);
+  }
+  .outlook-tool :global(.tool-table th),
+  .outlook-tool :global(.tool-table td) {
+    padding: var(--space-2) var(--space-3);
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+  }
+  .outlook-tool :global(.tool-table th) {
+    background: var(--surface-2);
+    font-weight: 600;
+  }
+  .outlook-tool :global(.tool-table tr.is-selected td) {
+    background: var(--brand-weak);
+    color: var(--text);
+    font-weight: 600;
+  }
+  .outlook-tool :global(.tool-diff) {
+    margin: 0;
+    font-size: 0.9375rem;
+    color: var(--text);
+  }
+</style>
+
+<script>
+  import { formatUSD, pctChange } from '../../lib/salary/salary-math';
+  import { CITY_BENCHMARKS, outlookSeries } from '../../lib/toolbox/salary-data';
+
+  const citySelect = document.getElementById('outlook-city') as HTMLSelectElement | null;
+  const yearSelect = document.getElementById('outlook-year') as HTMLSelectElement | null;
+  const result = document.getElementById('outlook-tool-result');
+  const findCity = (id: string) => CITY_BENCHMARKS.find((city) => city.id === id) ?? CITY_BENCHMARKS[0];
+
+  function render() {
+    if (!citySelect || !yearSelect || !result) return;
+    const city = findCity(citySelect.value);
+    const selectedYear = Number(yearSelect.value);
+    const series = outlookSeries(city.id);
+    const first = series[0];
+    const last = series[series.length - 1];
+    const chosen = series.find((point) => point.year === selectedYear) ?? series[0];
+    const growth = pctChange(first.median, last.median);
+
+    const rows = series.map((point) => {
+      const change = pctChange(first.median, point.median);
+      const selected = point.year === selectedYear ? ' class="is-selected"' : '';
+      return `<tr${selected}>
+        <td>${point.year}</td>
+        <td>${formatUSD(point.median)}</td>
+        <td>${change === 0 ? '—' : `+${change.toFixed(1)}%`}</td>
+      </tr>`;
+    }).join('');
+
+    result.innerHTML = `
+      <table class="tool-table">
+        <caption>${city.label} — estimated median base salary</caption>
+        <thead>
+          <tr><th scope="col">Year</th><th scope="col">Estimated median</th><th scope="col">Change vs ${first.year}</th></tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+      <p class="tool-diff">${city.label}: the base case moves from ${formatUSD(first.median)} in ${first.year} to ${formatUSD(last.median)} in ${last.year} (+${growth.toFixed(1)}%). The ${chosen.year} estimate is ${formatUSD(chosen.median)}.</p>`;
+  }
+
+  citySelect?.addEventListener('change', render);
+  yearSelect?.addEventListener('change', render);
+  render();
+</script>

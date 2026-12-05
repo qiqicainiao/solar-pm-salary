@@ -126,4 +126,26 @@
     <loc>https://solarpmlab.com/faq/how-to-negotiate-solar-pm-offer</loc>
     <lastmod>2026-12-04</lastmod>
   </url>
+  <url>
+    <loc>https://solarpmlab.com/toolbox/</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://solarpmlab.com/toolbox/city-salary/</loc>
+    <lastmod>2026-12-05</lastmod>
+  </url>
+  <url>
+    <loc>https://solarpmlab.com/toolbox/role-salary/</loc>
+    <lastmod>2026-12-05</lastmod>
+  </url>
+  <url>
+    <loc>https://solarpmlab.com/toolbox/salary-outlook/</loc>
+    <lastmod>2026-12-05</lastmod>
+  </url>
+  <url>
+    <loc>https://solarpmlab.com/toolbox/salary-negotiation/</loc>
+    <lastmod>2026-12-05</lastmod>
+  </url>
 </urlset>
