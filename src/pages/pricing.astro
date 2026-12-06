@@ -52,7 +52,9 @@ const ogDescription = `Free: 3 lookups/day. Pro: ${monthlyPrice}/month or ${year
 
     <!-- 服务端可见的价格文本：Creem 审核 / 无 JS 爬虫也必须看到价格与免费额度。
          数字全部来自 pricing-manifest.json（后端 SitePlanCatalog 生成），这里不写价格常量。 -->
-    <section id="pricing-free-note" style="margin-bottom:var(--space-8)">
+    <!-- translate=no：Chrome/Google 翻译失败（translate-pa.googleapis.com 502）时，
+         注入脚本会清空被翻译的文本节点；Creem 审核证据不能受翻译影响。 -->
+    <section id="pricing-free-note" translate="no" style="margin-bottom:var(--space-8)">
       <p><strong>Free plan:</strong> 3 lookups per day, no card required.</p>
       <p><strong>Pro Monthly:</strong> {monthlyPrice}/month. <strong>Pro Yearly:</strong> {yearlyPrice}/year. Both unlock unlimited lookups, exports and API access. Checkout and tax are handled by Creem; access activates automatically after payment.</p>
       <p>Questions about pricing or billing? Email <a href="mailto:apj56423@gmail.com">apj56423@gmail.com</a> — we reply within 48 hours.</p>
