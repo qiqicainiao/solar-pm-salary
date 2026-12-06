@@ -34,3 +34,10 @@ const { variant = 'standard' } = Astro.props;
     </div>
   </footer>
 )}
+
+<style>
+  .site-footer a[href^="mailto:"] {
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+</style>
