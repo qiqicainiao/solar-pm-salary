@@ -1,21 +1,9 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-// 价格只来自后端生成的 pricing-manifest.json；页面不写价格数字、不重写算法。
-// Vite 在构建期把 JSON 内联进预渲染产物，避免 import.meta.url 指向 dist 时找不到源文件。
-import manifest from '../../pricing-manifest.json';
-const plan = (code) => manifest.plans.find((p) => p.plan_code === code) ?? null;
-const money = (p) => {
-  if (!p) return '';
-  const unit = Math.pow(10, Number(p.minor_unit ?? 2));
-  const digits = Number(p.minor_unit ?? 2) === 0 ? 0 : 2;
-  const symbol = String(p.currency ?? '').toLowerCase() === 'usd' ? '$' : '';
-  return symbol + (Number(p.price_minor ?? 0) / unit).toFixed(digits).replace(/\.00$/, '');
-};
-const monthlyPrice = money(plan('pro_monthly'));
-const yearlyPrice = money(plan('pro_yearly'));
-const priceSummary = `${monthlyPrice}/month or ${yearlyPrice}/year`;
-const metaDescription = `Solar PM Salary Benchmark pricing: 3 free lookups per day. Pro is ${priceSummary} for unlimited lookups, exports and API access.`;
-const ogDescription = `Free: 3 lookups/day. Pro: ${monthlyPrice}/month or ${yearlyPrice}/year — unlimited lookups, exports and API access.`;
+// 本站当前全免费（S0 / P01，2026-12-06 回退）：页面不出现任何价格。
+// 恢复售卖时，价格仍须从后端 pricing-manifest.json 取，不在页面写常量。
+const metaDescription = 'Solar PM Salary Benchmark is free to use — no daily limit, no card required. There is no paid tier today.';
+const ogDescription = 'Free unlimited solar PM salary lookups — no sign-up, no card required.';
 ---
 <BaseLayout dataPage="pricing">
   <Fragment slot="head">
@@ -50,23 +38,13 @@ const ogDescription = `Free: 3 lookups/day. Pro: ${monthlyPrice}/month or ${year
   <main class="container-narrow" style="padding-top:var(--space-12);padding-bottom:var(--space-16)">
     <h1 class="pricing-title" style="margin-bottom:var(--space-2)">Pricing</h1>
 
-    <!-- 服务端可见的价格文本：Creem 审核 / 无 JS 爬虫也必须看到价格与免费额度。
-         数字全部来自 pricing-manifest.json（后端 SitePlanCatalog 生成），这里不写价格常量。 -->
-    <!-- translate=no：Chrome/Google 翻译失败（translate-pa.googleapis.com 502）时，
-         注入脚本会清空被翻译的文本节点；Creem 审核证据不能受翻译影响。 -->
+    <!-- 服务端可见的计费说明：无 JS 爬虫和审核方也必须能读到"当前不收钱"。
+         本站 S0/P01：不展示任何价格，价格段只在真正开售（sellable=true）时由后端驱动。
+         translate=no：Chrome/Google 翻译失败时会清空被翻译的文本节点，这句是审核证据。 -->
     <section id="pricing-free-note" translate="no" style="margin-bottom:var(--space-8)">
-      <p><strong>Free plan:</strong> 3 lookups per day, no card required.</p>
-      <p><strong>Pro Monthly:</strong> {monthlyPrice}/month. <strong>Pro Yearly:</strong> {yearlyPrice}/year. Both unlock unlimited lookups, exports and API access. Checkout and tax are handled by Creem; access activates automatically after payment.</p>
+      <p><strong>Everything on this site is free right now.</strong> No daily limit, no card required, no sign-up.</p>
+      <p>There is no paid tier today. If we introduce one, prices will be published on this page first — nothing is charged before that.</p>
       <p>Questions about pricing or billing? Email <a href="mailto:apj56423@gmail.com">apj56423@gmail.com</a> — we reply within 48 hours.</p>
-      <noscript>
-        <table>
-          <caption>Plans and prices (static snapshot)</caption>
-          <thead><tr><th>Plan</th><th>Price</th><th>Billing</th></tr></thead>
-          <tbody>
-            {manifest.plans.map((p) => <tr><td>{p.name}</td><td>{money(p)}</td><td>{p.billing_interval}</td></tr>)}
-          </tbody>
-        </table>
-      </noscript>
     </section>
 
     <!-- 可售时才显示；本期永远 hidden，但骨架必须在（后端打开 sellable 时才能长出档位卡） -->

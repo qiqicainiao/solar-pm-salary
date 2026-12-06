@@ -1103,8 +1103,12 @@
       + ' Nothing is lost — come back later.';
     card.appendChild(p);
 
-    // 计划卡片：价格只显示，不运算（金额由服务端 PlanCatalog 决定）
-    const sellable = S.plans.filter(function (x) { return x.sellable === true; });
+    // 计划卡片：价格只显示，不运算（金额由服务端 PlanCatalog 决定）。
+    // 站点不可售时一张都不画 —— 档位的 sellable 曾与站点合同分离，导致
+    // "配置已回全免费、付费墙仍印 $12/$90"（2026-12-06 solar 实际发生过）。
+    const sellable = isSellable()
+      ? S.plans.filter(function (x) { return x.sellable === true; })
+      : [];
     if (sellable.length) {
       const wrap = document.createElement('div');
       wrap.className = 'paywall-plans';
