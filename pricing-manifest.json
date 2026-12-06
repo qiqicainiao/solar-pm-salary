@@ -1,0 +1,51 @@
+{
+    "version": 0,
+    "plans": [
+        {
+            "plan_code": "free",
+            "name": "Free",
+            "tier": "free",
+            "price_minor": 0,
+            "minor_unit": 2,
+            "currency": "usd",
+            "billing_interval": "month",
+            "sellable": false,
+            "copy_key": ""
+        },
+        {
+            "plan_code": "pro_monthly",
+            "name": "Pro Monthly",
+            "tier": "pro",
+            "price_minor": 1200,
+            "minor_unit": 2,
+            "currency": "usd",
+            "billing_interval": "month",
+            "sellable": true,
+            "copy_key": ""
+        },
+        {
+            "plan_code": "pro_yearly",
+            "name": "Pro Yearly",
+            "tier": "pro",
+            "price_minor": 9000,
+            "minor_unit": 2,
+            "currency": "usd",
+            "billing_interval": "year",
+            "sellable": true,
+            "copy_key": ""
+        }
+    ],
+    "copy": {
+        "en": []
+    },
+    "copy_missing": [
+        "free",
+        "pro_monthly",
+        "pro_yearly"
+    ],
+    "site_id": "solar-pm-salary",
+    "lang": "en",
+    "generated_at": "2026-12-06T09:48:43+00:00",
+    "source_hash": "9e19b022c58f1b125ddabe90ebee12533fd869b873c57c1d1c87d5c470bca2f3",
+    "source": "template"
+}
