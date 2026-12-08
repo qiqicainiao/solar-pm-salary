@@ -1,5 +1,5 @@
 {
-    "version": 1,
+    "version": 3,
     "plans": [
         {
             "plan_code": "solar_run_1",
@@ -33,7 +33,7 @@
     ],
     "site_id": "solar-pm-salary",
     "lang": "en",
-    "generated_at": "2026-12-08T08:21:19+00:00",
-    "source_hash": "5ccd1cdca9ec947c8c8ba753baf732985acfd7a088789b3ddb47ce60568fdc94",
+    "generated_at": "2026-12-08T10:46:55+00:00",
+    "source_hash": "953ce9a919eca65865960280a75b167b5195d2c53ba9db0d1b3cf6566b726174",
     "source": "db"
 }

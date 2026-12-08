@@ -79,8 +79,8 @@ const ogDescription = 'Free during launch: solar PM salary lookups, no sign-up.'
         </thead>
         <tbody>
           <tr>
-            <td style="padding:8px 0;border-bottom:1px solid rgba(127,127,127,.18)">Free — 3 lookups per day (unlimited during launch)</td>
-            <td style="text-align:right;padding:8px 0;border-bottom:1px solid rgba(127,127,127,.18)">{money({ price_minor: 0, minor_unit: 2 })}</td>
+            <td style="padding:8px 0;border-bottom:1px solid rgba(127,127,127,.18)">Free — no daily limit during launch</td>
+            <td style="text-align:right;padding:8px 0;border-bottom:1px solid rgba(127,127,127,.18)">Free</td>
           </tr>
           {paid.map((p) => (
             <tr>
@@ -94,7 +94,7 @@ const ogDescription = 'Free during launch: solar PM salary lookups, no sign-up.'
         Prices are in USD, catalog version {manifest.version}. Payments are handled by Creem; no charge happens before checkout opens.
       </p>
       <noscript>
-        <p>Price list (catalog v{manifest.version}): Free — 3 lookups per day. {paid.map((p) => `${p.name} ${money(p)}${interval(p.billing_interval)}`).join(' · ')}. Prices in USD; nothing is charged until checkout opens.</p>
+        <p>Price list (catalog v{manifest.version}): Free — no daily limit during launch. {paid.map((p) => `${p.name} ${money(p)}${interval(p.billing_interval)}`).join(' · ')}. Prices in USD; nothing is charged until checkout opens.</p>
       </noscript>
     </section>
 
