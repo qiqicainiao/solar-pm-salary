@@ -1,9 +1,22 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-// 本站当前全免费（S0 / P01，2026-12-06 回退）：页面不出现任何价格。
-// 恢复售卖时，价格仍须从后端 pricing-manifest.json 取，不在页面写常量。
-const metaDescription = 'Solar PM Salary Benchmark is free to use — no daily limit, no card required. There is no paid tier today.';
-const ogDescription = 'Free unlimited solar PM salary lookups — no sign-up, no card required.';
+import manifest from '../../pricing-manifest.json';
+
+// 价格一律来自 pricing-manifest.json（构建期由后端 SitePlanCatalog 生成），
+// 页面不写任何金额常量：写死过一次，改价时页面与结算就会各说一套。
+// 当前是 S0「开卖前」：价目已公布、但结算未开通，所以不出现购买按钮。
+const money = (p) => {
+  const unit = Number(p.minor_unit ?? 2);
+  const v = Number(p.price_minor ?? 0) / Math.pow(10, unit);
+  return '$' + (Number.isInteger(v) ? String(v) : v.toFixed(2));
+};
+const interval = (iv) => (iv === 'year' ? '/year' : (iv === 'month' ? '/month' : ' one-time'));
+const plans = Array.isArray(manifest.plans) ? manifest.plans : [];
+const paid = plans.filter((p) => p.plan_code !== 'free' && Number(p.price_minor) > 0)
+  .sort((a, b) => Number(a.price_minor) - Number(b.price_minor)); // 价目表按价格升序
+const cheapest = paid.length > 0 ? money(paid[0]) : '';
+const metaDescription = 'Solar PM Salary Benchmark is free to use during the launch period — no card, no sign-up.';
+const ogDescription = 'Free during launch: solar PM salary lookups, no sign-up.';
 ---
 <BaseLayout dataPage="pricing">
   <Fragment slot="head">
@@ -28,7 +41,7 @@ const ogDescription = 'Free unlimited solar PM salary lookups — no sign-up, no
   <link rel="stylesheet" href="/fonts/inter.css">
   <link rel="stylesheet" href="assets/css/tokens.css?v=2.0.1">
   <link rel="stylesheet" href="assets/css/base.css?v=1.8.0">
-  <link rel="stylesheet" href="assets/css/solar-pm-salary.css?v=2.3.1">
+  <link rel="stylesheet" href="assets/css/solar-pm-salary.css?v=2.3.2">
 
   <script is:inline src="assets/js/_site_config.js?v=2.4.0"></script>
   <script is:inline src="/bff/js/vr-solar-pm-salary.js?v=3.0.0" data-vr-site="solar-pm-salary" defer></script>
@@ -39,17 +52,51 @@ const ogDescription = 'Free unlimited solar PM salary lookups — no sign-up, no
     <h1 class="pricing-title" style="margin-bottom:var(--space-2)">Pricing</h1>
 
     <!-- 服务端可见的计费说明：无 JS 爬虫和审核方也必须能读到"当前不收钱"。
-         本站 S0/P01：不展示任何价格，价格段只在真正开售（sellable=true）时由后端驱动。
          translate=no：Chrome/Google 翻译失败时会清空被翻译的文本节点，这句是审核证据。 -->
     <section id="pricing-free-note" translate="no" style="margin-bottom:var(--space-8)">
       <p><strong>Everything on this site is free right now.</strong> No daily limit, no card required, no sign-up.</p>
-      <p>There is no paid tier today. If we introduce one, prices will be published on this page first — nothing is charged before that.</p>
+      <p>Prices are published below. Nothing is charged until checkout opens, and this page will say so on the day it does.</p>
       <p>Questions about pricing or billing? Email <a href="mailto:apj56423@gmail.com">apj56423@gmail.com</a> — we reply within 48 hours.</p>
     </section>
 
     <!-- 可售时才显示；本期永远 hidden，但骨架必须在（后端打开 sellable 时才能长出档位卡） -->
     <div id="pricing-plans" class="pricing-grid" hidden></div>
     <p class="pricing-testmode" id="pricing-testmode" hidden>Test mode — no real charge.</p>
+
+    <!-- 已公布价目：金额全部来自 pricing-manifest.json（构建期由 site_plan_catalog 生成），
+         页面里不写任何金额常量。为什么必须服务端可见：支付渠道审核要求"价格出现在
+         公开页面的原始 HTML 里"，只靠 JS 渲染会被判为价格不可见。
+         manifest version 一并展示：审核与运营都能看出这一版对应哪个价目版本。 -->
+    <section id="pricing-published" translate="no" style="margin-bottom:var(--space-8)">
+      <h2 style="font-size:1.15rem;margin-bottom:var(--space-2)">Price list</h2>
+      <p style="margin-bottom:var(--space-3)">These prices apply once checkout opens. Until then <strong>everything is free</strong> — no card, no sign-up.</p>
+      <table style="width:100%;border-collapse:collapse;font-size:.95rem" aria-label="Published price list">
+        <thead>
+          <tr>
+            <th style="text-align:left;padding:8px 0;border-bottom:1px solid rgba(127,127,127,.35)">Plan</th>
+            <th style="text-align:right;padding:8px 0;border-bottom:1px solid rgba(127,127,127,.35)">Price</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="padding:8px 0;border-bottom:1px solid rgba(127,127,127,.18)">Free — 3 lookups per day (unlimited during launch)</td>
+            <td style="text-align:right;padding:8px 0;border-bottom:1px solid rgba(127,127,127,.18)">{money({ price_minor: 0, minor_unit: 2 })}</td>
+          </tr>
+          {paid.map((p) => (
+            <tr>
+              <td style="padding:8px 0;border-bottom:1px solid rgba(127,127,127,.18)">{p.name}</td>
+              <td style="text-align:right;padding:8px 0;border-bottom:1px solid rgba(127,127,127,.18)">{money(p)}{interval(p.billing_interval)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p style="margin-top:var(--space-3);font-size:.9rem;color:var(--text-muted)">
+        Prices are in USD, catalog version {manifest.version}. Payments are handled by Creem; no charge happens before checkout opens.
+      </p>
+      <noscript>
+        <p>Price list (catalog v{manifest.version}): Free — 3 lookups per day. {paid.map((p) => `${p.name} ${money(p)}${interval(p.billing_interval)}`).join(' · ')}. Prices in USD; nothing is charged until checkout opens.</p>
+      </noscript>
+    </section>
 
     <p style="margin-top:var(--space-10);color:var(--text-muted);font-size:.9rem">
       See also: <a href="/terms">Terms of Service</a> · <a href="/refund">Refund Policy</a> · <a href="/solar-pm-salary-privacy">Privacy Policy</a>

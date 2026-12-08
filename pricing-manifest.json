@@ -1,36 +1,25 @@
 {
-    "version": 0,
+    "version": 1,
     "plans": [
         {
-            "plan_code": "free",
-            "name": "Free",
-            "tier": "free",
-            "price_minor": 0,
-            "minor_unit": 2,
-            "currency": "usd",
-            "billing_interval": "month",
-            "sellable": false,
-            "copy_key": ""
-        },
-        {
-            "plan_code": "pro_monthly",
-            "name": "Pro Monthly",
+            "plan_code": "solar_run_1",
+            "name": "1 lookup",
             "tier": "pro",
-            "price_minor": 1200,
+            "price_minor": 400,
             "minor_unit": 2,
             "currency": "usd",
-            "billing_interval": "month",
+            "billing_interval": "one_time",
             "sellable": true,
             "copy_key": ""
         },
         {
-            "plan_code": "pro_yearly",
-            "name": "Pro Yearly",
+            "plan_code": "solar_run_5",
+            "name": "5 lookups",
             "tier": "pro",
-            "price_minor": 9000,
+            "price_minor": 1500,
             "minor_unit": 2,
             "currency": "usd",
-            "billing_interval": "year",
+            "billing_interval": "one_time",
             "sellable": true,
             "copy_key": ""
         }
@@ -39,13 +28,12 @@
         "en": []
     },
     "copy_missing": [
-        "free",
-        "pro_monthly",
-        "pro_yearly"
+        "solar_run_1",
+        "solar_run_5"
     ],
     "site_id": "solar-pm-salary",
     "lang": "en",
-    "generated_at": "2026-12-06T09:48:43+00:00",
-    "source_hash": "9e19b022c58f1b125ddabe90ebee12533fd869b873c57c1d1c87d5c470bca2f3",
-    "source": "template"
+    "generated_at": "2026-12-08T08:21:19+00:00",
+    "source_hash": "5ccd1cdca9ec947c8c8ba753baf732985acfd7a088789b3ddb47ce60568fdc94",
+    "source": "db"
 }
