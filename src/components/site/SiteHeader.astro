@@ -27,7 +27,10 @@ const { variant = 'standard' } = Astro.props;
       )}
       <a href="/tools">Tools</a>
       <a href="/toolbox/">Toolbox</a>
-      <div class="account-slot" id="account-slot"></div>
     </nav>
+    <!-- account-slot lives outside <nav>: when the nav wraps on narrow screens, a slot inside it
+         gets pushed onto the nav's last row and lands mid-header. Outside, the <=640px flex order
+         in solar-pm-salary.css pins it to the right end of the header's first row. -->
+    <div class="account-slot" id="account-slot"></div>
   </div>
 </header>

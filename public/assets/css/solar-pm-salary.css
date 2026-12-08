@@ -32,7 +32,12 @@
   background: linear-gradient(135deg, var(--color-blue-500), var(--color-blue-700));
   flex-shrink: 0;
 }
-.site-header nav { display: flex; gap: var(--space-8); align-items: center; }
+.site-header nav {
+  display: flex; gap: var(--space-8); align-items: center;
+  /* account-slot 移出 nav 后，.site-header .container 有 3 个子项；auto 左外边距把 nav+slot
+     推到右侧，保持与移出前一致的桌面视觉。≤640px 下 nav 为 flex-basis:100%，auto 无效。 */
+  margin-left: auto;
+}
 .site-header nav a {
   color: var(--text-secondary);
   font-size: var(--font-sm);
@@ -700,6 +705,9 @@
      （挤出去之后 position:fixed 的弹层会按被撑宽的文档居中，看起来就是"弹窗偏右被裁"） */
   min-width: 0;
   flex-shrink: 1;
+  /* 抵消 account-ui.css 的 #account-slot{margin-left:auto}（id 特异性），
+     让 slot 与 nav 在桌面端紧邻成组、右缘对齐，保持移出前的桌面布局不变。 */
+  margin-left: 0 !important;
 }
 .account-link {
   background: none;
@@ -977,4 +985,30 @@ body.modal-open { overflow: hidden; }
   .paywall { padding: var(--space-5); }
   .paywall h3 { font-size: var(--font-xl); }
   .paywall-plans { gap: var(--space-3); }
+}
+
+/* ============================================================================
+   响应式页头（account-slot 错乱修复，2026-12-07）
+   --------------------------------------------------------------------------
+   根因：account-slot 原本嵌在 <nav> 内，≤640px 导航换行变高时，slot 作为 nav 的
+   最后一个 flex 子项被挤到 nav 末行，视觉掉到 header 中下部（slotCy≈58 vs brandCy≈14）。
+   修复：1) SiteHeader.astro 已把 account-slot 移出 nav，成为 .site-header .container 直接子项；
+        2) 此处在 ≤640px 用 flex order 让 brand(1) + account-slot(2) 固定第一行两端，
+           nav(3) 以 flex-basis:100% 换到第二行全宽，彻底隔离导航换行对账号位的挤压。
+   此块置于文件末尾，源序靠后覆盖上方 @media(max-width:640px) 的同特异性规则。
+   ========================================================================== */
+@media (max-width: 640px) {
+  .site-header .container {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .site-logo { order: 1; }
+  .account-slot { order: 2; }
+  .site-header .container > nav {
+    order: 3;
+    flex-basis: 100%;
+    width: 100%;
+  }
 }

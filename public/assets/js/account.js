@@ -721,8 +721,17 @@
 
     const notes = $('pricing-free-note');
     const plans = $('pricing-plans');
+    const published = $('pricing-published');
     const tm = $('pricing-testmode');
     const sellable = isSellable();
+
+    // The server-rendered price list (what crawlers and reviewers see) and the JS plan cards
+    // carry the same prices. Showing both would print each price twice, so the static list
+    // stays only when no cards are drawn.
+    const showPublished = function (show) {
+      if (published) published.hidden = !show;
+    };
+    showPublished(true);
 
     // 这段文案会被 `wait` 分支改写，所以先记下 HTML 里的原文：
     // 不记的话，一次"计费调整中"之后只要刷新一次状态，页面上就永久留着那句话。
@@ -776,6 +785,7 @@
     }
 
     plans.textContent = '';
+    showPublished(false);
     list.forEach(function (plan) {
       const card = document.createElement('div');
       card.className = 'pricing-plan';
