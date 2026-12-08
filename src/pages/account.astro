@@ -60,10 +60,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         </div>
         <p id="account-plan-line">…</p>
         <p class="account-note" id="account-quota" hidden></p>
+        <div class="quota-line" id="quota-line" hidden></div>
         <p class="account-note" id="account-pricing-notice" hidden></p>
         <p class="account-note" id="account-manage" hidden>Change your card, download invoices or cancel from the link in your Creem receipt email.</p>
         <a class="btn btn-primary account-cta" id="account-upgrade" href="/pricing" hidden>Upgrade to Pro</a>
-        <p class="account-note account-testmode" id="account-testmode" hidden>Test mode — no real charge.</p>
+        <p class="account-note account-testmode" id="account-testmode" hidden></p>
       </section>
 
       <!-- Pro 面板：只在「已登录 + 有效订阅」时由 account.js 显示（默认 hidden，不占位）。
