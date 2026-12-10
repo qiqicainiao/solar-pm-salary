@@ -299,6 +299,17 @@ export async function proxyBff(request, apiOrigin) {
   const originHeader = request.headers.get('Origin');
   if (originHeader) headers.set('Origin', originHeader);
 
+  /* Provider signature headers (Creem `creem-signature`, legacy `x-signature`).
+     MUST be forwarded verbatim next to the byte-identical body: the backend verifies
+     HMAC over the raw body. Dropping them made every real webhook fail with 40103
+     invalid_signature -- the card got charged but no credit was ever granted.
+     Found 2026-12-09 by replaying a signed event through this proxy (the same
+     request straight to the origin returns 200). */
+  for (const sigName of ['creem-signature', 'x-signature']) {
+    const sigValue = request.headers.get(sigName);
+    if (sigValue) headers.set(sigName, sigValue);
+  }
+
   /* Session cookie only (see COOKIE_NAMES). Without this the account endpoints always
      answer "not logged in" — the browser sends the cookie to this origin, and we are the
      only party that can hand it to the API. */

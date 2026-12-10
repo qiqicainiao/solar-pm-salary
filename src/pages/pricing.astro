@@ -15,8 +15,8 @@ const plans = Array.isArray(manifest.plans) ? manifest.plans : [];
 const paid = plans.filter((p) => p.plan_code !== 'free' && Number(p.price_minor) > 0)
   .sort((a, b) => Number(a.price_minor) - Number(b.price_minor)); // 价目表按价格升序
 const cheapest = paid.length > 0 ? money(paid[0]) : '';
-const metaDescription = 'Solar PM Salary Benchmark is free to use during the launch period — no card, no sign-up.';
-const ogDescription = 'Free plan with no daily limit — paid plans and USD prices listed on this page.';
+const metaDescription = 'Free: 3 lookups a day, no card, no sign-up. Extra lookups: $4 for 1, $15 for 5.';
+const ogDescription = 'Free plan: 3 lookups a day — paid packs and USD prices listed on this page.';
 ---
 <BaseLayout dataPage="pricing">
   <Fragment slot="head">
@@ -52,7 +52,7 @@ const ogDescription = 'Free plan with no daily limit — paid plans and USD pric
     <h1 class="pricing-title" style="margin-bottom:var(--space-2)">Pricing</h1>
 
     <section id="pricing-free-note" translate="no" style="margin-bottom:var(--space-8)">
-      <p><strong>Free plan with no daily limit.</strong> Paid plans are listed below.</p>
+      <p><strong>Free plan: 3 lookups a day.</strong> Need more? Buy a pack below — 1 lookup for $4, 5 lookups for $15.</p>
       <p>Prices are in USD. Paid plans are billed through Creem, our merchant of record.</p>
       <p>Questions about pricing or billing? Email <a href="mailto:apj56423@gmail.com">apj56423@gmail.com</a> — we reply within 48 hours.</p>
     </section>
@@ -62,7 +62,7 @@ const ogDescription = 'Free plan with no daily limit — paid plans and USD pric
 
     <section id="pricing-published" translate="no" style="margin-bottom:var(--space-8)">
       <h2 style="font-size:1.15rem;margin-bottom:var(--space-2)">Price list</h2>
-      <p style="margin-bottom:var(--space-3)">Free plan: no daily limit during launch. Paid plans are billed through Creem.</p>
+      <p style="margin-bottom:var(--space-3)">Free plan: 3 lookups a day. Paid packs are billed through Creem.</p>
       <table style="width:100%;border-collapse:collapse;font-size:.95rem" aria-label="Published price list">
         <thead>
           <tr>
@@ -72,7 +72,7 @@ const ogDescription = 'Free plan with no daily limit — paid plans and USD pric
         </thead>
         <tbody>
           <tr>
-            <td style="padding:8px 0;border-bottom:1px solid rgba(127,127,127,.18)">Free — no daily limit during launch</td>
+            <td style="padding:8px 0;border-bottom:1px solid rgba(127,127,127,.18)">Free — 3 lookups a day</td>
             <td style="text-align:right;padding:8px 0;border-bottom:1px solid rgba(127,127,127,.18)">Free</td>
           </tr>
           {paid.map((p) => (
@@ -87,7 +87,7 @@ const ogDescription = 'Free plan with no daily limit — paid plans and USD pric
         Prices are in USD, catalog version {manifest.version}. Payments are handled by Creem, which acts as merchant of record and issues invoices.
       </p>
       <noscript>
-        <p>Price list (catalog v{manifest.version}): Free — no daily limit during launch. {paid.map((p) => `${p.name} ${money(p)}${interval(p.billing_interval)}`).join(' · ')}. Prices in USD; paid plans are billed through Creem.</p>
+        <p>Price list (catalog v{manifest.version}): Free — 3 lookups a day. {paid.map((p) => `${p.name} ${money(p)}${interval(p.billing_interval)}`).join(' · ')}. Prices in USD; paid plans are billed through Creem.</p>
       </noscript>
     </section>
 
