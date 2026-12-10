@@ -32,7 +32,13 @@ const ALLOWED_SITE_SLUG = 'solar-pm-salary';
 /* 2026-11-28 (F5): `entitlement` is read-only and must be GET. Without it here the
    proxy answers 405 for the six CF sites only (nginx sites reverse-proxy the same
    path), which looks like "the Pro panel never updates" on exactly half the fleet. */
-const GET_PATHS = new Set(['account/me', 'billing/status', 'account/api-keys', 'entitlement']);
+/* 2026-12-11: `health` is read-only but was missing from this set, so GET
+   /bff/{site}/health was answered 405 by the method gate below -- deploy-status.php
+   (the probe behind ops check `probe.deploy`) reported every CF Pages site as
+   `not_live` for weeks while the sites were healthy. The probe also sends
+   X-Health-Token, which this proxy must relay (see the header block below): the
+   backend fail-closes with 404 without it, by design. */
+const GET_PATHS = new Set(['account/me', 'billing/status', 'account/api-keys', 'entitlement', 'health']);
 
 /* Cookie allowlist. Two reasons to filter instead of passing everything through:
    1) privacy — analytics/third-party cookies on this origin have no business reaching the API;
@@ -309,6 +315,12 @@ export async function proxyBff(request, apiOrigin) {
     const sigValue = request.headers.get(sigName);
     if (sigValue) headers.set(sigName, sigValue);
   }
+
+  /* Health probe token (deploy-status.php sends X-Health-Token). Relayed, never
+     stored: the backend compares it with hash_equals and answers 404 when absent,
+     which is why fixing only the method gate above would still read as `not_live`. */
+  const healthToken = request.headers.get('X-Health-Token');
+  if (healthToken) headers.set('X-Health-Token', healthToken);
 
   /* Session cookie only (see COOKIE_NAMES). Without this the account endpoints always
      answer "not logged in" — the browser sends the cookie to this origin, and we are the
