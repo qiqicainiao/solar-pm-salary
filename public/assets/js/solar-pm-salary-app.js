@@ -717,7 +717,7 @@
     state.abortCtrl = null;
     if (state.activeRun) finishRun(state.activeRun, "timeout");
 
-    const run = window.VR.run("solar-pm-salary");
+    const run = window.VR.run("solar-pm-salary", "text_short");
     state.activeRun = run;
 
     setView("validating");
