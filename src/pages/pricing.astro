@@ -4,7 +4,7 @@ import manifest from '../../pricing-manifest.json';
 
 // 价格一律来自 pricing-manifest.json（构建期由后端 SitePlanCatalog 生成），
 // 页面不写任何金额常量：写死过一次，改价时页面与结算就会各说一套。
-// 当前是 S0「开卖前」：价目已公布、但结算未开通，所以不出现购买按钮。
+// 是否输出购买挂载点只读后端注入清单的 sale_status，前端不另建禁售判断。
 const money = (p) => {
   const unit = Number(p.minor_unit ?? 2);
   const v = Number(p.price_minor ?? 0) / Math.pow(10, unit);
@@ -14,6 +14,9 @@ const interval = (iv) => (iv === 'year' ? '/year' : (iv === 'month' ? '/month' :
 const plans = Array.isArray(manifest.plans) ? manifest.plans : [];
 const paid = plans.filter((p) => p.plan_code !== 'free' && Number(p.price_minor) > 0)
   .sort((a, b) => Number(a.price_minor) - Number(b.price_minor)); // 价目表按价格升序
+const saleStatus = manifest.sale_status || 'trial';
+const saleNote = manifest.sale_note || 'Purchasing is currently unavailable.';
+const showPurchaseCta = saleStatus === 'on_sale';
 const cheapest = paid.length > 0 ? money(paid[0]) : '';
 const metaDescription = 'Free: 3 lookups a day, no card, no sign-up. Extra lookups: $4 for 1, $15 for 5.';
 const ogDescription = 'Free plan: 3 lookups a day — paid packs and USD prices listed on this page.';
@@ -57,8 +60,14 @@ const ogDescription = 'Free plan: 3 lookups a day — paid packs and USD prices 
       <p>Questions about pricing or billing? Email <a href="mailto:apj56423@gmail.com">apj56423@gmail.com</a> — we reply within 48 hours.</p>
     </section>
 
-    <div id="pricing-plans" class="pricing-grid" hidden></div>
-    <p class="pricing-testmode" id="pricing-testmode" hidden></p>
+    {showPurchaseCta ? (
+      <>
+        <div id="pricing-plans" class="pricing-grid" hidden></div>
+        <p class="pricing-testmode" id="pricing-testmode" hidden></p>
+      </>
+    ) : (
+      <p id="pricing-sale-status" role="status">{saleNote}</p>
+    )}
 
     <section id="pricing-published" translate="no" style="margin-bottom:var(--space-8)">
       <h2 style="font-size:1.15rem;margin-bottom:var(--space-2)">Price list</h2>

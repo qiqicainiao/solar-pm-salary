@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && node scripts/emit-csp-hashes.mjs",
+    "prebuild": "node ../scripts/verify-bff-proxy.mjs",
+    "build": "astro build && node scripts/copy-functions.mjs && node scripts/emit-csp-hashes.mjs",
     "preview": "astro preview",
     "design:lint": "node scripts/design-lint.mjs",
     "verify:paths": "node ../scripts/verify-static-paths.mjs"

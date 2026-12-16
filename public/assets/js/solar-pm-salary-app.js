@@ -1119,9 +1119,9 @@
       if (window.SolarAccount) {
         if (quota) window.SolarAccount.onQuota(quota);
         if (typeof window.SolarAccount.showPaywall === "function") {
-          const box = document.getElementById("results");
+          const box = document.getElementById("paywall");
           if (box) {
-            showResults();
+            showPaywallMount();
             window.SolarAccount.showPaywall(box);
             toast("Daily free limit reached.", "error");
             return; // 不走通用错误卡
@@ -1200,7 +1200,18 @@
     else { delete el.dataset.loading; el.textContent = "Check Salary"; }
   }
   function showResults() { document.getElementById("results").classList.add("show"); }
-  function hideResults() { document.getElementById("results").classList.remove("show"); document.getElementById("results").innerHTML = ""; }
+  function showPaywallMount() { document.getElementById("paywall")?.classList.add("show"); }
+  function hidePaywallMount() {
+    const box = document.getElementById("paywall");
+    if (!box) return;
+    box.classList.remove("show");
+    box.innerHTML = "";
+  }
+  function hideResults() {
+    document.getElementById("results").classList.remove("show");
+    document.getElementById("results").innerHTML = "";
+    hidePaywallMount();
+  }
   function showRateLimit(reset) {
     const ban = document.getElementById("rate-limit-banner");
     if (!ban) return;

@@ -1,4 +1,4 @@
-export const CANONICAL_ORIGIN = 'https://solarpmlab.com';
+﻿export const CANONICAL_ORIGIN = 'https://solarpmlab.com';
 export const SITE_NAME = 'Solar PM Salary Benchmark';
 export const OG_IMAGE = 'https://solarpmlab.com/assets/og-image.png';
 export const ACCOUNT_SITE = 'solar-pm-salary';
@@ -8,7 +8,7 @@ export const ASSET_VERSIONS = {
   siteConfigJs: '2.4.0',
   apiJs: '2.0.0',
   accountTextJs: '3.2.0',
-  accountJs: '3.7.0',
+  accountJs: '3.8.0',
   appJs: '2.4.8',
   storeJs: '1.0.0',
 } as const;
