@@ -20,7 +20,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   <link rel="stylesheet" href="assets/css/solar-pm-salary.css?v=2.3.1">
 
   <script is:inline src="assets/js/_site_config.js?v=2.4.0"></script>
-  <script is:inline src="/bff/js/vr-solar-pm-salary.js?v=3.0.1" data-vr-site="solar-pm-salary" defer></script>
+  <script is:inline src="/bff/js/vr-solar-pm-salary.js?v=3.1.0" data-vr-site="solar-pm-salary" defer></script>
 <link rel="stylesheet" href="/bff/account-ui.css?v=3.6.3">
   </Fragment>
 
@@ -72,7 +72,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <section class="account-card" id="pro-panel" aria-label="Your Pro access" hidden>
         <h2>API access</h2>
         <p class="account-note">
-          POST <code>https://api.guomeijiayu.com/solar-pm-salary/v1/estimate</code> with
+          POST <code>/bff/solar-pm-salary/v1/estimate</code> with
           <code>Authorization: Bearer &lt;your key&gt;</code> and the same JSON body as the form
           (<code>state</code>, <code>experience</code>, <code>certification</code>, <code>segment</code>).
           1,000 calls per day.

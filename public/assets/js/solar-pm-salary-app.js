@@ -719,6 +719,8 @@
 
     const run = window.VR.run("solar-pm-salary", "text_short");
     state.activeRun = run;
+    // 信号 3：点击「Estimate」= 提交意图（SDK 3.1.0 起 input 与 submit 分开上报）
+    run.submit();
 
     setView("validating");
     const f = collectForm();
