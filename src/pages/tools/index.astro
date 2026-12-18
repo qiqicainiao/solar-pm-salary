@@ -7,6 +7,12 @@ import Card from '../../components/ui/Card.astro';
 import Prose from '../../components/content/Prose.astro';
 
 const entries = await getCollection('tools', ({ data }) => !data.noindex);
+// S1.5（2026-12-18）：/category/* 与 /tag/* 是可索引页（都在 sitemap），但站内没有任何页面链到它们，
+// 判据把它们算成孤儿页（0 入链）。这里从同一份 tools 集合派生分类与标签清单，在索引页集中挂入口；
+// slug 规则与 [tag].astro 保持一致（小写 + 空白转连字符），避免链接和路由对不上。
+const tagLinks = [...new Map(
+  entries.flatMap((entry) => (entry.data.tags as string[]).map((t) => [t.toLowerCase().replace(/\s+/g, '-'), t] as const)),
+).entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([slug, label]) => ({ slug, label }));
 const rank = { A: 0, B: 1, C: 2 } as const;
 
 const groups = Object.entries(
@@ -73,6 +79,19 @@ const ICON_BY_CATEGORY = {
           </div>
         </section>
       ))}
+      <section aria-labelledby="browse-topics">
+        <h2 id="browse-topics">Browse by topic</h2>
+        <p style="display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-3);text-transform:capitalize">
+          {groups.map((group) => (
+            <a href={`/category/${group.category}/`}>{group.category}</a>
+          ))}
+        </p>
+        <p style="display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-3);text-transform:capitalize">
+          {tagLinks.map((tag) => (
+            <a href={`/tag/${tag.slug}/`}>{tag.label}</a>
+          ))}
+        </p>
+      </section>
     </Prose>
   </main>
 </BaseLayout>

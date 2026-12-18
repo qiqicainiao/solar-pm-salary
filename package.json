@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "astro dev",
     "prebuild": "node scripts/verify-bff-proxy.mjs",
-    "build": "astro build && node scripts/copy-functions.mjs && node scripts/emit-csp-hashes.mjs && node scripts/gen-sitemap.mjs",
+    "build": "astro build && node -e \"require('fs').copyFileSync('pricing-manifest.json','dist/pricing-manifest.json')\" && node scripts/copy-functions.mjs && node scripts/emit-csp-hashes.mjs && node scripts/gen-sitemap.mjs",
     "preview": "astro preview",
     "design:lint": "node scripts/design-lint.mjs",
     "verify:paths": "node ../scripts/verify-static-paths.mjs"
