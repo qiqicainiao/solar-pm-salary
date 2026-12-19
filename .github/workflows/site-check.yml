@@ -1,0 +1,85 @@
+﻿name: site-check
+
+# 三层协同 Phase 2 试点（REQ-20261220-04）：
+# 在仓库 CI 里跑真实浏览器判据，打生产 URL，产物回传 /ops/api/check-artifacts。
+# 判据源码唯一：shared/agent-kit/skills/site-check/scripts/{browser,upload-artifacts}.mjs
+# 由 sync-agent-kit 分发到 scripts/checks/（不要在本仓库手改）。
+on:
+  workflow_dispatch:
+  # 试点期先不挂定时：U1.1/U1.3 会真实提交一次工具表单并消耗免费额度，
+  # 每日自动跑会把额度打空（U1 会如实记 BLOCKED）。Phase 3 再按站定频次。
+  # schedule:
+  #   - cron: '0 21 * * *'   # 05:00 Asia/Shanghai
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-check-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      TZ: Asia/Shanghai
+      SITE_ID: solar-pm-salary
+      SITE_ORIGIN: https://solarpmlab.com
+      # 来源：vidrank-api/config/sites/solar-pm-salary/site.json#sale_status；站点改售卖状态时同步改这里
+      SALE_STATUS: on_sale
+      CHECK_ARTIFACTS_BACKEND: https://api.guomeijiayu.com
+      CHROME_PATH: /usr/bin/google-chrome
+      ARTIFACT_DIR: ${{ github.workspace }}/.ci-verify/checks
+      SHOT_DIR: ${{ github.workspace }}/.ci-verify/shots
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install
+        run: npm ci --no-audit --no-fund
+
+      - name: Build
+        run: npm run build
+
+      # 判据退出码：0 PASS / 1 FAIL / 2 SKIP / 3 BLOCKED / 4 SCRIPT_ERROR
+      # FAIL/SKIP/BLOCKED 是站点事实，不是流水线故障；照常上传产物（always）。
+      - name: Browser checks
+        continue-on-error: true
+        run: |
+          node scripts/checks/browser.mjs \
+            --site="$SITE_ID" \
+            --origin="$SITE_ORIGIN" \
+            --sale-status="$SALE_STATUS" \
+            --out="$ARTIFACT_DIR" \
+            --shots="$SHOT_DIR" \
+            --check=U1.1,U1.2,U1.3,U1.4,U1.5,U1.6,U1.7,U1.8,P1.3,P1.5,D1.2,D1.3,D1.4,D1.5,D1.6,B1.3
+
+      - name: Upload artifacts to backend
+        if: always()
+        env:
+          CHECK_ARTIFACTS_TOKEN: ${{ secrets.CHECK_ARTIFACTS_TOKEN }}
+        run: |
+          node scripts/checks/upload-artifacts.mjs \
+            --dir="$ARTIFACT_DIR" \
+            --site="$SITE_ID" \
+            --runner="gh-actions/$SITE_ID" \
+            --backend="$CHECK_ARTIFACTS_BACKEND" \
+            --repo="${{ github.repository }}" \
+            --commit="${{ github.sha }}" \
+            --build-id="gha-${{ github.run_id }}-${{ github.run_attempt }}" \
+            --target-url="$SITE_ORIGIN"
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-check-screenshots
+          path: ${{ github.workspace }}/.ci-verify/shots
+          if-no-files-found: ignore
+          retention-days: 14
+
