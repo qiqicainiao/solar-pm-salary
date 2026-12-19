@@ -1,0 +1,138 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { CANONICAL_ORIGIN, SITE_NAME, ASSET_VERSIONS } from '../../lib/site';
+
+const path = '/featured/';
+const slug = 'solar-pm-salary-calculator';
+const title = `Featured on — ${SITE_NAME}`;
+const description =
+  'Solar PM Salary Benchmark is listed in these product directories and launch platforms. Each badge links to the public listing.';
+const canonical = `${CANONICAL_ORIGIN}${path}`;
+
+const directories = [
+  { domain: 'thesaasdir.com', name: 'TheSaaSDir' },
+  { domain: 'theaitoolsdir.com', name: 'TheAIToolsDir' },
+  { domain: 'saaslineup.com', name: 'SaaSLineup' },
+  { domain: 'thedevtoolsdir.com', name: 'TheDevToolsDir' },
+  { domain: 'themicrosaasdir.com', name: 'TheMicroSaaSDir' },
+  { domain: 'thedevtoolslist.com', name: 'TheDevToolsList' },
+  { domain: 'indielineup.com', name: 'IndieLineup' },
+  { domain: 'thedevtoolsindex.com', name: 'TheDevToolsIndex' },
+];
+---
+<BaseLayout dataPage="featured">
+  <Fragment slot="head">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{title}</title>
+    <meta name="description" content={description}>
+    <meta name="robots" content="index,follow">
+    <meta name="theme-color" content="#2563eb">
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="canonical" href={canonical}>
+
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content={SITE_NAME}>
+    <meta property="og:title" content={title}>
+    <meta property="og:description" content={description}>
+    <meta property="og:url" content={canonical}>
+    <meta property="og:image" content="https://solarpmlab.com/assets/og-image.png">
+    <meta name="twitter:card" content="summary">
+
+    <link rel="stylesheet" href="/fonts/inter.css">
+    <link rel="stylesheet" href="/assets/css/tokens.css?v=2.0.1">
+    <link rel="stylesheet" href="/assets/css/base.css?v=1.8.0">
+    <link rel="stylesheet" href="/assets/css/solar-pm-salary.css?v=2.3.2">
+
+    <script is:inline src={`/assets/js/_site_config.js?v=${ASSET_VERSIONS.siteConfigJs}`}></script>
+    <script is:inline src="/bff/js/vr-solar-pm-salary.js?v=3.1.1" data-vr-site="solar-pm-salary" defer></script>
+    <link rel="stylesheet" href="/bff/account-ui.css?v=3.6.3">
+  </Fragment>
+
+  <main class="container-narrow" style="padding-top:var(--space-12);padding-bottom:var(--space-16)">
+    <section class="featured-page">
+      <h1>Featured on</h1>
+      <p>
+        Solar PM Salary Benchmark is listed in the directories below. Each badge links to its
+        public listing.
+      </p>
+      <ul class="featured-grid">
+        {directories.map((dir) => (
+          <li>
+            <a
+              href={`https://${dir.domain}/product/${slug}?ref=badge`}
+              target="_blank"
+              rel="dofollow noopener"
+            >
+              <img
+                src={`https://${dir.domain}/badge/${slug}.svg`}
+                alt={`Featured on ${dir.name}`}
+                width="160"
+                height="44"
+                loading="lazy"
+              />
+            </a>
+          </li>
+        ))}
+        <li>
+          <a
+            class="hypestar-badge hypestar-badge--auto"
+            data-hypestar-theme="auto"
+            href="https://hypestar.org/?utm_source=supporter_badge&amp;utm_medium=referral&amp;utm_campaign=hype_star_badge"
+            target="_blank"
+            rel="noopener nofollow"
+          >
+            <img
+              class="hypestar-badge__image"
+              src="https://hypestar.org/badges/support-hype-star-auto-v2.svg"
+              alt="Verified"
+              width="140"
+              height="24"
+              loading="lazy"
+              decoding="async"
+            />
+          </a>
+        </li>
+      </ul>
+    </section>
+  </main>
+</BaseLayout>
+
+<style>
+  .featured-page {
+    max-width: 900px;
+  }
+
+  .featured-page h1 {
+    margin: 0 0 var(--space-3, 0.75rem);
+  }
+
+  .featured-page > p {
+    max-width: 62ch;
+    margin: 0 0 var(--space-6, 1.5rem);
+  }
+
+  .featured-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: var(--space-4, 1rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .featured-grid li {
+    margin: 0;
+  }
+
+  .featured-grid a {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .featured-grid img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+</style>
