@@ -141,7 +141,7 @@ const clip = (s, n = 900) => {
 function sanitizeEvidence(text) {
   return String(text ?? '')
     .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '[email]')
-    .replace(/https?:\/\/[^\s"'<>]+/gi, '[url]')
+    .replace(/https?:\/\/[^\s"'<>]*/gi, '[url]')
     .replace(/\S{80,}/gu, (m) => `${m.slice(0, 60)}…`);
 }
 
