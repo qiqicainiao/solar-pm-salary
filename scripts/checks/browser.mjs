@@ -133,14 +133,26 @@ const clip = (s, n = 900) => {
 };
 
 // ---------------------------------------------------------------- 浏览器结果统一结构
+/**
+ * 证据脱敏：后端 `CheckArtifactIngest` 对「邮箱 / URL / 超长连续串 / 换行密度」整条拒收
+ * （隐私红线，不静默截断）。页面上的报错文案经常自带链接，机器事实不该因此丢掉整条判据，
+ * 所以在产物生成处就把这几类特征替换成占位符（2026-12-20 chatgpt U1.6 / gdpr D1.5 实测被拒）。
+ */
+function sanitizeEvidence(text) {
+  return String(text ?? '')
+    .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '[email]')
+    .replace(/https?:\/\/[^\s"'<>]+/gi, '[url]')
+    .replace(/\S{80,}/gu, (m) => `${m.slice(0, 60)}…`);
+}
+
 function result(checkId, status, evidence, extra = {}) {
   return {
     check_id: checkId,
     status,
     site_id: siteId,
     at: new Date().toISOString(),
-    evidence: clip(evidence),
-    fix_hint: extra.fix_hint || '',
+    evidence: sanitizeEvidence(clip(evidence)),
+    fix_hint: sanitizeEvidence(extra.fix_hint || ''),
     duration_ms: extra.duration_ms || 0,
     ...Object.fromEntries(Object.entries(extra).filter(([k]) => !['fix_hint', 'duration_ms'].includes(k))),
   };
