@@ -1,7 +1,7 @@
 .site-header {
   background: var(--bg-navbar);
-  backdrop-filter: saturate(180%) blur(12px);
-  -webkit-backdrop-filter: saturate(180%) blur(12px);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   position: sticky;
   top: 0;
   z-index: 100;
@@ -769,11 +769,11 @@ a.account-who:hover { color: var(--text-primary); text-decoration: underline; }
   padding: var(--space-6);
   margin-bottom: var(--space-5);
 }
-.account-card h2 { margin: 0; font-size: 1.15rem; }
+.account-card h2 { margin: 0; font-size: 18px; }
 .account-card p { margin: 0 0 var(--space-3); }
 .account-card p:last-child { margin-bottom: 0; }
 .account-card code {
-  font-size: .88em;
+  font-size: 14px;
   /* 只断超长 URL，不按字节硬切：`word-break:break-all` 会把 `<your key>` 切成
      "Bearer <you / r key>"（2026-11-27 截图实测），读起来像乱码。 */
   overflow-wrap: anywhere;
@@ -788,7 +788,7 @@ a.account-who:hover { color: var(--text-primary); text-decoration: underline; }
   flex-wrap: wrap;
   margin-bottom: var(--space-2);
 }
-.account-note { font-size: .9rem; color: var(--text-muted); }
+.account-note { font-size: 14px; color: var(--text-muted); }
 .account-note.is-blocked { color: var(--color-error); font-weight: var(--weight-medium); }
 .account-actions {
   display: flex;
@@ -846,7 +846,7 @@ body.modal-open { overflow: hidden; }
   border: 0;
   border-radius: var(--radius-sm);
   background: none;
-  font-size: 22px;
+  font-size: 24px;
   line-height: 1;
   color: var(--text-faint);
   cursor: pointer;
@@ -1012,3 +1012,6 @@ body.modal-open { overflow: hidden; }
     width: 100%;
   }
 }
+
+/* U1.4（2026-12-20）：触控目标 ≥44px */
+button, [role="button"], input[type="submit"], .btn, a.btn, .cert-chip { min-height: 44px !important; min-width: 44px !important; }
