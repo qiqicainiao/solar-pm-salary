@@ -1230,7 +1230,35 @@ runners['U1.6'] = async (page) => {
     const visible = (el) => el.getBoundingClientRect().width > 2 && el.getBoundingClientRect().height > 2;
     return [...document.querySelectorAll('textarea, input[type=text], input[type=search], input[type=url], input[type=email], input:not([type])')].filter(visible).length;
   `);
-  await scenario('空输入', async () => activateSubmit(page), 1500);
+  // 2026-12-20（takehome U1.6 假红）：有站点把上次输入 restore 回表单（takehome 的 localStorage 回填），
+  // 不先清空就直接点，等于在测"已填表单再点一次"，页面自然没有任何反馈。空输入就该是真的空。
+  await scenario(
+    '空输入',
+    async () => {
+      await page.eval(`
+        const setVal = (el, v) => {
+          if (el.tagName === 'SELECT') {
+            el.value = v;
+            el.dispatchEvent(new Event('change', { bubbles: true }));
+            return;
+          }
+          const proto = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+          const setter = Object.getOwnPropertyDescriptor(proto, 'value')?.set;
+          if (setter) setter.call(el, v); else el.value = v;
+          el.dispatchEvent(new Event('input', { bubbles: true }));
+          el.dispatchEvent(new Event('change', { bubbles: true }));
+        };
+        const visible = (el) => el.getBoundingClientRect().width > 2 && el.getBoundingClientRect().height > 2;
+        [...document.querySelectorAll('textarea, input[type=text], input[type=search], input[type=url], input[type=email], input[type=number], input:not([type]), select')]
+          .filter(visible)
+          .forEach((el) => setVal(el, ''));
+        return true;
+      `);
+      const s = await findSubmit(page);
+      if (s) await activateSubmit(page, s);
+    },
+    1500,
+  );
 
   if (textCount === 0) {
     items.push({ name: '过短输入', ok: true, detail: '页面没有文本输入（只有日期/数字），本项不适用' });
@@ -1537,14 +1565,19 @@ runners['D1.2'] = async (page) => {
     ${VISIBLE_HELPER}
     const colors = new Set();
     const families = new Set();
+    const cMap = {};
+    const fMap = {};
+    const sel = (el) => el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + (el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\\s+/).slice(0, 2).join('.') : '');
+    const bump = (m, k, el) => { if (!m[k]) m[k] = { n: 0, sample: sel(el) }; m[k].n++; };
     for (const el of [...document.querySelectorAll('body *')].filter(visible).slice(0, 4000)) {
       const s = getComputedStyle(el);
-      if (s.color) colors.add(s.color);
-      if (s.backgroundColor && s.backgroundColor !== 'rgba(0, 0, 0, 0)' && s.backgroundColor !== 'transparent') colors.add(s.backgroundColor);
-      if (s.fontFamily) families.add((s.fontFamily.split(',')[0] || '').replace(/["']/g, '').trim());
+      if (s.color) { colors.add(s.color); bump(cMap, s.color, el); }
+      if (s.backgroundColor && s.backgroundColor !== 'rgba(0, 0, 0, 0)' && s.backgroundColor !== 'transparent') { colors.add(s.backgroundColor); bump(cMap, s.backgroundColor, el); }
+      if (s.fontFamily) { const f = (s.fontFamily.split(',')[0] || '').replace(/["']/g, '').trim(); families.add(f); if (f) bump(fMap, f, el); }
     }
-    return { colors: [...colors], families: [...families].filter(Boolean) };
+    return { colors: [...colors], families: [...families].filter(Boolean), cMap, fMap };
   `);
+  if (process.env.CHECK_DEBUG) console.error(JSON.stringify({ colors: data.cMap, families: data.fMap }, null, 2));
   const maxColors = 12;
   const maxFamilies = 2;
   const problems = [];
@@ -1617,13 +1650,16 @@ runners['D1.5'] = async (page) => {
   const data = await page.eval(`
     ${VISIBLE_HELPER}
     const radii = new Set();
+    const rMap = {};
+    const sel = (el) => el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + (el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\\s+/).slice(0, 2).join('.') : '');
+    const bump = (k, el) => { if (!rMap[k]) rMap[k] = { n: 0, sample: sel(el) }; rMap[k].n++; };
     for (const el of [...document.querySelectorAll('body *')].filter(visible).slice(0, 4000)) {
       const v = getComputedStyle(el).borderRadius || '';
       for (const part of v.split('/')) {
         for (const one of part.trim().split(' ')) {
           const px = parseFloat(one);
-          if (!Number.isNaN(px) && px > 0) radii.add(Math.round(px * 10) / 10);
-          if (/50%|9999px/.test(one)) radii.add('pill');
+          if (!Number.isNaN(px) && px > 0) { radii.add(Math.round(px * 10) / 10); bump(Math.round(px * 10) / 10, el); }
+          if (/50%|9999px/.test(one)) { radii.add('pill'); bump('pill', el); }
         }
       }
     }
@@ -1634,8 +1670,9 @@ runners['D1.5'] = async (page) => {
         const app = (s.appearance || s.webkitAppearance || 'auto').toLowerCase();
         return { tag: el.tagName.toLowerCase() + (el.type ? '[' + el.type + ']' : ''), appearance: app };
       });
-    return { radii: [...radii].sort((a, b) => (typeof a === 'number' && typeof b === 'number' ? a - b : String(a).localeCompare(String(b)))), natives };
+    return { radii: [...radii].sort((a, b) => (typeof a === 'number' && typeof b === 'number' ? a - b : String(a).localeCompare(String(b)))), natives, rMap };
   `);
+  if (process.env.CHECK_DEBUG) console.error(JSON.stringify(data.rMap, null, 2));
   const nativeSkin = data.natives.filter((n) => n.appearance !== 'none' && n.appearance !== 'menulist-button');
   const problems = [];
   if (data.radii.length > 2) problems.push(`圆角 ${data.radii.length} 档 > 2：${data.radii.join('/')}`);
