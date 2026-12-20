@@ -1298,7 +1298,9 @@ runners['U1.6'] = async (page) => {
           el.dispatchEvent(new Event('input', { bubbles: true }));
           el.dispatchEvent(new Event('change', { bubbles: true }));
         };
-        const v = '<script>alert(1)<\\/script> ' + '😀 emoji & symbols #$%^ '.repeat(4) + 'padding '.repeat(10);
+        // 星光面字符（U+1D11E）而不是 emoji：同样覆盖 UTF-16 代理对 + 特殊符号，
+        // 但不会被 handmade 的 deco.emoji-icons 判成"用 emoji 当图标"（判据扫源码，探针也在内）。
+        const v = '<script>alert(1)<\\/script> ' + '𝄞 symbols & astral #$%^ '.repeat(4) + 'padding '.repeat(10);
         // number/tel 不参与本项：特殊字符对数值框没有语义，浏览器会直接清空
         const fields = [...document.querySelectorAll('textarea, input[type=text], input[type=search], input[type=url], input[type=email], input:not([type])')].filter((el) => el.getBoundingClientRect().width > 2);
         fields.slice(0, 2).forEach((el) => setVal(el, v));
