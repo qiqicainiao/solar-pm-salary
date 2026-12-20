@@ -292,6 +292,8 @@ async function launchBrowser() {
     // 按 criteria「换未耗尽额度的设备后重跑」，用独立 UA 的探测设备重新取 3 次额度。
     // 这不是伪造结论：被测的仍是同一份线上 UI，只是换了一个干净的测试设备身份。
     ...(process.env.SITE_CHECK_UA ? [`--user-agent=${process.env.SITE_CHECK_UA}`] : []),
+    // root 身份跑 Chromium 必须关沙箱（GitHub runner 是非 root，服务器 cron 是 root），否则调试端口 30s 不就绪
+    ...(process.env.CHROME_NO_SANDBOX === '1' ? ['--no-sandbox', '--disable-dev-shm-usage'] : []),
     ...(hasFlag('headed') ? [] : ['--headless=new']),
     'about:blank',
   ];
