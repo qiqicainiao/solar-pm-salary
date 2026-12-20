@@ -539,7 +539,7 @@ async function fillInputs(page) {
       // 数值框塞文本会被浏览器清成空串（等于没填），按类型给一个可过校验的值
       // 2026-12-19：URL 框塞简历文本 → 页面报 "Only http/https URLs" → 点按钮无结果（chatgpt U1.1 假红）
       const type = (el.type || '').toLowerCase();
-      const v = type === 'number' || type === 'tel' || type === 'range'
+      let v = type === 'number' || type === 'tel' || type === 'range'
         ? '5000'
         : type === 'url'
           ? 'https://example.com'
@@ -554,6 +554,12 @@ async function fillInputs(page) {
                   : type === 'datetime-local'
                     ? DATETIME
                     : (filled === 0 ? A : Bv);
+      // 2026-12-20（youtube-tag U1.1 假红）：探针样例是整段简历，塞进 maxlength=200 的"主题"框会被
+      // 前端校验拦下（"Topic must be 200 characters or fewer"），于是连请求都不发、也没有 console error，
+      // 被误判成"点按钮没结果"。按 maxlength 截断是浏览器的正常输入约束，不是伪造。
+      if (typeof el.maxLength === 'number' && el.maxLength > 0 && v.length > el.maxLength) {
+        v = v.slice(0, el.maxLength);
+      }
       setVal(el, v);
       names.push(el.id || el.name || el.tagName);
       filled += 1;
@@ -846,7 +852,10 @@ async function waitForResult(page, baselineZones, timeoutMs = 25000, baselineVid
 async function runJourney(page, { viewport = VIEWPORTS[2], shotPrefix = 'journey', timeoutMs = Number(process.env.SITE_CHECK_RESULT_TIMEOUT_MS) || 25000 } = {}) {
   await page.viewport(viewport);
   await page.goto(origin);
-  await sleep(300);
+  // 2026-12-20（youtube-tag U1.1 假红）：只等 300ms 时 Astro 岛的 click 处理还没绑上，
+  // 探针点「Generate Tags & Titles」等于点了个没监听的按钮 —— 不出结果、也没有 console error。
+  // 真浏览器里人工输入速度足够慢，所以永远复现不了。这里先等首屏脚本跑完再填。
+  await sleep(1200);
   // 先关 consent 遮罩：它盖住主按钮时，点击会落到横幅上（旧实现只把遮挡写进证据，仍点不中）
   const consent = await dismissConsent(page);
   if (consent) await sleep(250);
@@ -868,6 +877,8 @@ async function runJourney(page, { viewport = VIEWPORTS[2], shotPrefix = 'journey
     };
   }
   const submit = await findSubmit(page);
+  // 填值与 click 之间给框架一次 effect/状态同步（React/Vue/Astro 的受控输入）
+  await sleep(200);
   // 「填完即算」的工具没有提交按钮：填完日期后结果区已经出现，再点任何按钮都是多余动作
   // （2026-12-20：dqf 填完 6 个日期结果已渲染，旧逻辑会去点「Remove driver」误删记录）
   const live = await resultSnapshot(page).catch(() => ({ text: '', zones: [], canvases: 0 }));
@@ -924,6 +935,11 @@ async function runJourney(page, { viewport = VIEWPORTS[2], shotPrefix = 'journey
   }
   const ms = Date.now() - t0;
   const shot = await page.screenshot(`${shotPrefix}-${Date.now()}`);
+  // 诊断用：本次旅程里打过的业务接口（方法看不到，但 url+status 足够区分「没发请求」和「发了但被拒」）
+  const api = (page.state.responses || [])
+    .filter((r) => /\/bff\/|\/api\//.test(r.url))
+    .slice(-3)
+    .map((r) => `${String(r.url).replace(/^https?:\/\/[^/]+/, '')}:${r.status}`);
   return {
     ok: res.ok,
     ms,
@@ -937,6 +953,7 @@ async function runJourney(page, { viewport = VIEWPORTS[2], shotPrefix = 'journey
     dialogs: res.dialogs,
     quota: res.quota || '',
     errors: page.state.consoleErrors.slice(),
+    api,
     shot,
   };
 }
@@ -977,7 +994,7 @@ runners['U1.1'] = async (page) => {
     return result(
       'U1.1',
       'FAIL',
-      `主旅程未产出结果：填了 ${j.fill.filled} 个输入、点「${j.submitText}」后 25s 内结果区没有变化；弹窗=${(j.dialogs || []).join(' | ') || '无'}；consent=${j.consent || '无'}；console error ${j.errors.length} 条`,
+      `主旅程未产出结果：填了 ${j.fill.filled} 个输入、点「${j.submitText}」后 25s 内结果区没有变化；弹窗=${(j.dialogs || []).join(' | ') || '无'}；consent=${j.consent || '无'}；console error ${j.errors.length} 条；业务接口=${(j.api || []).join(', ') || '未发请求'}`,
       { fix_hint: '逐步排查提交后是否报错/被登录拦截/结果区未渲染', artifact: j.shot },
     );
   }
