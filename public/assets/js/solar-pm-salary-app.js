@@ -871,11 +871,11 @@
     actions.className = "result-actions";
     const disabled = state.isMock ? ' disabled aria-disabled="true" title="Unavailable for local mock data"' : "";
     actions.innerHTML =
-      '<button type="button" class="action-btn confirm" id="btn-confirm"' + disabled + '>✓ This looks right</button>' +
-      '<button type="button" class="action-btn correct" id="btn-correct"' + disabled + '>✗ Salary needs correction</button>' +
-      '<button type="button" class="action-btn missing" id="btn-missing"' + disabled + '>! Something else is off</button>' +
-      '<button type="button" class="action-btn util" id="btn-copy-result">⧉ Copy result</button>' +
-      '<button type="button" class="action-btn util" id="btn-export-csv">↓ Export CSV</button>';
+      '<button type="button" class="action-btn confirm" id="btn-confirm"' + disabled + '>This looks right</button>' +
+      '<button type="button" class="action-btn correct" id="btn-correct"' + disabled + '>Salary needs correction</button>' +
+      '<button type="button" class="action-btn missing" id="btn-missing"' + disabled + '>Something else is off</button>' +
+      '<button type="button" class="action-btn util" id="btn-copy-result">Copy result</button>' +
+      '<button type="button" class="action-btn util" id="btn-export-csv">Export CSV</button>';
     resultsEl.appendChild(actions);
     markExport(["btn-copy-result", "btn-export-csv"]);
     applyCaps();

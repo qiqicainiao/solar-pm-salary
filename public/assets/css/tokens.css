@@ -1,3 +1,26 @@
+/* 自托管 IBM Plex Sans（latin 子集 400/600）：正文明确选字，中文由系统栈回落。
+   font-display: swap 保证字体未到时先以系统字体渲染。 */
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/ibm-plex-sans-latin-400.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+    U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/ibm-plex-sans-latin-600.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+    U+FEFF, U+FFFD;
+}
+
 :root {
 
   --color-blue-50:  #eff6ff;
@@ -44,16 +67,16 @@
   --bg-border:      var(--color-gray-200);
   --bg-border-strong: var(--color-gray-300);
 
-  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: "SF Mono", "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+  --font-mono: ui-monospace, Menlo, Consolas, monospace;
 
   --font-xs:   12px;
   --font-sm:   14px;
   --font-base: 16px;
   --font-lg:   18px;
-  --font-xl:   20px;
+  --font-xl:   18px;
   --font-2xl:  24px;
-  --font-3xl:  30px;
+  --font-3xl:  24px;
   --font-4xl:  40px;
   --font-5xl:  48px;
   --font-hero: 40px;
@@ -164,7 +187,7 @@
   --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
   --space-6: 24px; --space-8: 32px; --space-12: 48px;
   --radius-sm: 10px; --radius-md: 10px; --radius-lg: 10px;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
   --shadow-1: 0 1px 2px rgb(15 23 42 / 0.06);
   --shadow-2: 0 4px 16px rgb(15 23 42 / 0.08);
   --measure: 68ch;

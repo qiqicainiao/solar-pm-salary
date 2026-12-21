@@ -28,7 +28,7 @@
 .site-logo a::before {
   content: "";
   width: 20px; height: 20px;
-  border-radius: 6px;
+  border-radius: 4px;
   background: linear-gradient(135deg, var(--color-blue-500), var(--color-blue-700));
   flex-shrink: 0;
 }
@@ -65,7 +65,7 @@
   content: "";
   width: 20px; height: 2px;
   background: var(--color-blue-600);
-  border-radius: 2px;
+  border-radius: 4px;
 }
 .hero h1 {
   margin-bottom: var(--space-4);
@@ -232,7 +232,7 @@
   background: var(--bg-elevated);
   cursor: pointer;
   min-height: 36px;
-  transition: all var(--dur-fast) var(--ease);
+  transition: border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
   color: var(--text-secondary);
 }
 .cert-chip:hover { border-color: var(--color-blue-400); color: var(--color-blue-700); background: var(--color-blue-50); }
@@ -269,7 +269,8 @@
 
 .range-percentiles {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  /* 三档分位不用等宽三列：中间（P50）给更宽，读起来有主次 */
+  grid-template-columns: 1fr 1.25fr 1fr;
   gap: var(--space-6);
   margin-bottom: var(--space-8);
 }
@@ -328,7 +329,7 @@
   width: 4px;
   height: 16px;
   background: var(--color-gray-900);
-  border-radius: 3px;
+  border-radius: 4px;
   transform: translateX(-50%);
 }
 
@@ -453,7 +454,7 @@
   border: 1px solid var(--bg-border);
   background: var(--bg-elevated);
   min-height: var(--touch-target);
-  transition: all var(--dur-fast) var(--ease);
+  transition: transform var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
 }
 .action-btn:hover { transform: translateY(-1px); box-shadow: var(--shadow-sm); }
 .action-btn.confirm { color: var(--color-success); border-color: var(--color-success); }
@@ -484,7 +485,7 @@
   background: var(--bg-elevated);
   font-size: var(--font-sm);
   font-weight: var(--weight-medium);
-  transition: all var(--dur-fast) var(--ease);
+  transition: border-color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
 }
 .bucket-chip:hover { border-color: var(--color-blue-400); }
 .bucket-chip.active {
@@ -778,7 +779,7 @@ a.account-who:hover { color: var(--text-primary); text-decoration: underline; }
      "Bearer <you / r key>"（2026-11-27 截图实测），读起来像乱码。 */
   overflow-wrap: anywhere;
   background: var(--color-gray-100);
-  padding: 1px 5px;
+  padding: 4px;
   border-radius: var(--radius-sm);
 }
 .account-status {
@@ -818,7 +819,6 @@ body.modal-open { overflow: hidden; }
   justify-content: center;
   padding: var(--space-4);
   background: rgba(15, 23, 42, 0.45);
-  backdrop-filter: blur(2px);
 }
 .modal-backdrop[hidden] { display: none; }
 .modal {
@@ -1015,3 +1015,12 @@ body.modal-open { overflow: hidden; }
 
 /* U1.4（2026-12-20）：触控目标 ≥44px */
 button, [role="button"], input[type="submit"], .btn, a.btn, .cert-chip { min-height: 44px !important; min-width: 44px !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+

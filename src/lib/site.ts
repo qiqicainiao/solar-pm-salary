@@ -9,6 +9,6 @@ export const ASSET_VERSIONS = {
   apiJs: '2.0.0',
   accountTextJs: '3.2.0',
   accountJs: '3.8.0',
-  appJs: '2.4.9',
+  appJs: '2.4.10',
   storeJs: '1.0.0',
 } as const;
