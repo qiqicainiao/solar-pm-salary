@@ -705,6 +705,11 @@
 
   function onSubmit(e) {
     e.preventDefault();
+    // 禁用按钮挡不住 requestSubmit / 连按 Enter；同一份输入在途时不得再扣一次额度。
+    if (state.activeRun) {
+      toast("A salary check is already in progress.", "info");
+      return;
+    }
     if (state.rateLimitReset && state.rateLimitReset > Date.now()) {
       window.VR.blocked("anon_limit");
       toast("Rate limited. Retry in " + countdownText(state.rateLimitReset) + ".", "error");

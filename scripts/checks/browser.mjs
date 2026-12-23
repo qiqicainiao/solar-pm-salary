@@ -13,6 +13,7 @@
 //   node browser.mjs --site=li-resume-check --headed --base=https://...
 // 退出码：0 PASS / 1 FAIL / 2 SKIP / 3 BLOCKED / 4 SCRIPT_ERROR
 import { spawn, spawnSync } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import net from 'node:net';
 import os from 'node:os';
@@ -402,7 +403,7 @@ class Page {
     const box = await this.eval(`
       const el = document.querySelector(${JSON.stringify(selector)});
       if (!el) return null;
-      el.scrollIntoView({ block: 'center', inline: 'center' });
+      el.scrollIntoView({ behavior: 'instant', block: 'center', inline: 'center' });
       const r = el.getBoundingClientRect();
       if (r.width < 2 || r.height < 2) return null;
       return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
@@ -424,7 +425,9 @@ class Page {
   }
 }
 
-async function newPage(cdp) {
+const TEST_SESSIONS = [];
+
+async function newPage(cdp, siteId) {
   const { targetId } = await cdp.send('Target.createTarget', { url: 'about:blank' });
   const { sessionId } = await cdp.send('Target.attachToTarget', { targetId, flatten: true });
   const state = { consoleErrors: [], active: 0, requests: 0, responses: [] };
@@ -469,6 +472,11 @@ async function newPage(cdp) {
   await page.call('Log.enable');
   await page.call('Network.setCacheDisabled', { cacheDisabled: true });
   await page.call('Network.setBypassServiceWorker', { bypass: true }).catch(() => null);
+  const testSess = `${siteId}:e2e:${randomBytes(16).toString('hex')}`;
+  TEST_SESSIONS.push(testSess);
+  await page.call('Page.addScriptToEvaluateOnNewDocument', {
+    source: `try { sessionStorage.setItem('vr_sess_v1', ${JSON.stringify(testSess)}); } catch {}`,
+  });
   page.targetId = targetId;
   return page;
 }
@@ -649,7 +657,7 @@ async function findSubmit(page) {
     if (!best) return null;
     document.querySelectorAll('[data-sitecheck-target]').forEach((el) => el.removeAttribute('data-sitecheck-target'));
     best.el.setAttribute('data-sitecheck-target', '1');
-    best.el.scrollIntoView({ block: 'center', inline: 'center' });
+    best.el.scrollIntoView({ behavior: 'instant', block: 'center', inline: 'center' });
     const r = best.el.getBoundingClientRect();
     const x = r.left + r.width / 2;
     const y = r.top + r.height / 2;
@@ -1764,7 +1772,7 @@ runners['B1.3'] = async (page) => {
       .slice(0, 6)
       .map((el) => {
         el.setAttribute('data-sitecheck-paywall-cta', '1');
-        el.scrollIntoView({ block: 'center', inline: 'center' });
+        el.scrollIntoView({ behavior: 'instant', block: 'center', inline: 'center' });
         const r = el.getBoundingClientRect();
         const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
         return {
@@ -1801,11 +1809,17 @@ runners['B1.3'] = async (page) => {
     const cards = [...document.querySelectorAll('[class*="plan" i], [class*="pricing" i], [class*="tier" i], [data-plan-code]')].filter(visible).length;
     const buttons = [...document.querySelectorAll('button, a[role="button"], a')].filter(visible)
       .map((el) => (el.textContent || '').trim())
-      .filter((t) => /(buy|purchase|unlock|subscribe|get started|choose|select)/i.test(t))
+      .filter((t) => /(buy|purchase|unlock|subscribe|get started|choose|select|sign[\\s-]*up|create\\s+(a\\s+)?(free\\s+)?account)/i.test(t))
       .slice(0, 5);
     return { prices: [...new Set(prices)].slice(0, 6), cards, buttons, url: location.pathname };
   `);
   let after = await snapshot();
+  // account.js 需要串行取 me → status → entitlement；1.8s 固定睡眠会在慢链路下
+  // 把「还没渲染」误记成「没有购买按钮」。等到购买控件出现，最多再观察 10s。
+  for (let i = 0; i < 20 && after.buttons.length === 0; i++) {
+    await sleep(500);
+    after = await snapshot();
+  }
   let how = '点击';
   if (after.prices.length === 0 && after.cards === 0 && cta[0].href) {
     // 点击可能被 cookie 横幅/浮层吃掉：退一步直接走 CTA 的 href（仍然是"CTA 可达"）
@@ -1834,7 +1848,7 @@ function emitAll(list) {
   } else {
     console.log(
       JSON.stringify(
-        { schema: 'site-check-browser-v1', site_id: siteId, origin, at: new Date().toISOString(), counts, results: list },
+        { schema: 'site-check-browser-v1', site_id: siteId, origin, at: new Date().toISOString(), test_sessions: TEST_SESSIONS, counts, results: list },
         null,
         2,
       ),
@@ -1845,6 +1859,7 @@ function emitAll(list) {
 
 function writeArtifacts(list) {
   for (const r of list) {
+    r.test_sessions = [...TEST_SESSIONS];
     const file = path.join(checksDir, `${r.check_id}__${siteId}.json`);
     writeFileSync(file, `${JSON.stringify(r, null, 2)}\n`, 'utf8');
   }
@@ -1860,7 +1875,7 @@ function writeArtifacts(list) {
       const started = Date.now();
       let page = null;
       try {
-        page = await newPage(cdp);
+        page = await newPage(cdp, siteId);
         const r = await runners[checkId](page);
         r.duration_ms = Date.now() - started;
         out.push(r);
