@@ -426,6 +426,7 @@ class Page {
 }
 
 const TEST_SESSIONS = [];
+const PROBE_TOKEN = process.env.SITE_CHECK_PROBE_TOKEN || '';
 
 async function newPage(cdp, siteId) {
   const { targetId } = await cdp.send('Target.createTarget', { url: 'about:blank' });
@@ -477,6 +478,28 @@ async function newPage(cdp, siteId) {
   await page.call('Page.addScriptToEvaluateOnNewDocument', {
     source: `try { sessionStorage.setItem('vr_sess_v1', ${JSON.stringify(testSess)}); } catch {}`,
   });
+  if (PROBE_TOKEN !== '') {
+    const nonce = `${Date.now().toString(36)}-${randomBytes(4).toString('hex')}`;
+    await page.call('Page.addScriptToEvaluateOnNewDocument', {
+      source: `(() => {
+        const nativeFetch = window.fetch.bind(window);
+        const token = ${JSON.stringify(PROBE_TOKEN)};
+        const checkPath = ${JSON.stringify(`/bff/${siteId}/check`)};
+        let seq = 0;
+        window.fetch = function(input, init) {
+          const raw = typeof input === 'string' ? input : (input && input.url ? input.url : String(input));
+          const url = new URL(raw, location.origin);
+          if (url.origin === location.origin && url.pathname === checkPath) {
+            const headers = new Headers((init && init.headers) || (input && input.headers) || undefined);
+            headers.set('X-Probe-Token', token);
+            headers.set('X-Usage-Id', 'probe-${nonce}-' + (++seq));
+            return nativeFetch(input, Object.assign({}, init || {}, { headers }));
+          }
+          return nativeFetch(input, init);
+        };
+      })();`,
+    });
+  }
   page.targetId = targetId;
   return page;
 }
@@ -1860,6 +1883,7 @@ function emitAll(list) {
 function writeArtifacts(list) {
   for (const r of list) {
     r.test_sessions = [...TEST_SESSIONS];
+    r.quota_probe = PROBE_TOKEN !== '';
     const file = path.join(checksDir, `${r.check_id}__${siteId}.json`);
     writeFileSync(file, `${JSON.stringify(r, null, 2)}\n`, 'utf8');
   }
