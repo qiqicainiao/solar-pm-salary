@@ -696,10 +696,25 @@
     return "upstream_5xx";
   }
 
-  function finishRun(run, errorCode) {
+  function quotaSnapshot(resp, errorCode) {
+    const account = window.SolarAccount && window.SolarAccount.state;
+    const q = (resp && (resp.quota_info || (resp.data && resp.data.quota_info)))
+      || (account && account.ent && account.ent.meter)
+      || (account && account.quota)
+      || null;
+    let quotaLeft = null;
+    if (q && q.limit === null) quotaLeft = -1;
+    else if (q && typeof q.remaining === "number") quotaLeft = q.remaining;
+    let planGate = q ? "none" : null;
+    if (errorCode === "quota" || (q && (q.is_blocked === true || q.remaining === 0))) planGate = "anon_limit";
+    else if (errorCode === "auth") planGate = "account_free";
+    return { quotaLeft: quotaLeft, planGate: planGate };
+  }
+
+  function finishRun(run, errorCode, resp) {
     if (state.activeRun !== run) return;
     state.activeRun = null;
-    if (errorCode) run.fail(errorCode);
+    if (errorCode) run.fail(errorCode, quotaSnapshot(resp, errorCode));
     else run.ok();
   }
 
@@ -711,7 +726,7 @@
       return;
     }
     if (state.rateLimitReset && state.rateLimitReset > Date.now()) {
-      window.VR.blocked("anon_limit");
+      window.VR.blocked("anon_limit", quotaSnapshot(null, "quota").quotaLeft);
       toast("Rate limited. Retry in " + countdownText(state.rateLimitReset) + ".", "error");
       return;
     }
@@ -722,10 +737,11 @@
     state.abortCtrl = null;
     if (state.activeRun) finishRun(state.activeRun, "timeout");
 
-    const run = window.VR.run("solar-pm-salary", "text_short");
+    const quotaContext = quotaSnapshot(null, null);
+    const run = window.VR.run("solar-pm-salary", "text_short", quotaContext);
     state.activeRun = run;
     // 信号 3：点击「Estimate」= 提交意图（SDK 3.1.0 起 input 与 submit 分开上报）
-    run.submit();
+    run.submit(quotaContext);
 
     setView("validating");
     const f = collectForm();
@@ -766,7 +782,7 @@
         return;
       }
       if (!resp.ok) {
-        finishRun(run, runErrorCode(resp));
+        finishRun(run, runErrorCode(resp), resp);
         handleError(resp);
         return;
       }
