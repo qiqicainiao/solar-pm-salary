@@ -34,3 +34,13 @@ VR.setConsent(true)
 ## 隐私
 
 用户输入原文（简历/音频/URL/标签/金额）永不进埋点；只允许长度、分桶、hostname、脱敏值。
+
+## 双向静态对账（闸 B，prebuild 强制）
+
+`npm run prebuild` 已接 `scripts/telemetry-parity.mjs`（单一源 `shared/agent-kit/scripts/`，禁止手改站点副本）：
+
+- 正向：`site.json` 登记的事件必须有生产者（字面量模型查字面量；VR SDK 模型查 `VR.init/VR.run` 载体与 `/bff/js/vr-<site>.js` 引入）。
+- 反向：代码里 `event: 'x'` / `track('x')` / `data-event="x"` 且不在本站清单 → 未登记事件名。
+- 退出码：`--strict` 有漂移 = 1（**新站必须用 `--strict`**）；不带 = 仅告警（存量站过渡）。
+- 后端树不在本机（Cloudflare Pages 构建机）→ `SKIP(no_backend_tree)` 放行，属预期。
+- 对账全绿不等于埋点正确：最终以 `contract-check.php --events=` 线上实测为准。
