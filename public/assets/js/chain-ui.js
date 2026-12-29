@@ -66,6 +66,40 @@
     }
   };
 
+  // 内置样式：状态卡的外观只写在这一处（C-5 单一源），站点不再各自复制一份 `.vr-state-*` CSS。
+  // 全部用设计系统变量 + 兜底值：站点覆盖 `--bg-elevated/--color-primary` 等即可换肤，不新增设计系统。
+  // 注入 <style> 而非外链：`style-src 'self' 'unsafe-inline'` 在九站 `public/_headers` 均已放开（2026-12-29 实测）。
+  var STYLE_ID = 'vr-chain-ui-style';
+  var CSS = [
+    '.vr-state-host{margin:var(--space-4,1rem) 0}',
+    '.vr-state-host[hidden]{display:none}',
+    '.vr-state-card{background:var(--bg-elevated,#fff);border:1px solid var(--bg-border,#e5e7eb);',
+    'border-radius:var(--radius-lg,12px);padding:var(--space-6,1.5rem);box-shadow:var(--shadow-xs,0 1px 2px rgba(0,0,0,.04))}',
+    '.vr-state-title{margin:0 0 var(--space-2,.5rem);font-size:var(--font-lg,1.0625rem);',
+    'font-weight:var(--weight-semibold,600);color:var(--text-primary,#111827)}',
+    '.vr-state-text{margin:0;max-width:68ch;font-size:var(--font-sm,.9375rem);color:var(--text-secondary,#4b5563)}',
+    '.vr-state-ref{margin:var(--space-2,.5rem) 0 0;font-family:var(--font-mono,ui-monospace,Menlo,monospace);',
+    'font-size:var(--font-xs,.8125rem);color:var(--text-muted,#6b7280)}',
+    '.vr-state-actions{display:flex;flex-wrap:wrap;gap:var(--space-3,.75rem);margin-top:var(--space-4,1rem)}',
+    '.vr-state-btn{padding:var(--space-3,.75rem) var(--space-5,1.25rem);border:1px solid var(--bg-border,#e5e7eb);',
+    'border-radius:var(--radius-md,10px);background:var(--bg-elevated,#fff);color:var(--text-primary,#111827);',
+    'font-family:inherit;font-size:var(--font-sm,.9375rem);font-weight:var(--weight-semibold,600);cursor:pointer}',
+    '.vr-state-btn:hover{border-color:var(--bg-border-strong,#cbd5e1)}',
+    '.vr-state-btn:focus-visible{outline:2px solid var(--color-primary,#2563eb);outline-offset:2px}',
+    '.vr-state-btn-primary{background:var(--color-primary,#2563eb);border-color:var(--color-primary,#2563eb);',
+    'color:var(--bg-elevated,#fff)}',
+    '.vr-state-btn-primary:hover{background:var(--color-primary-hover,#1d4ed8);border-color:var(--color-primary-hover,#1d4ed8)}',
+  ].join('');
+
+  function ensureStyle() {
+    if (typeof document === 'undefined') return;
+    if (document.getElementById(STYLE_ID)) return;
+    var node = document.createElement('style');
+    node.id = STYLE_ID;
+    node.textContent = CSS;
+    (document.head || document.documentElement).appendChild(node);
+  }
+
   function normState(name) {
     return STATES.indexOf(name) >= 0 ? name : 'idle';
   }
@@ -120,6 +154,7 @@
       var title = payload.title || preset.title || '';
       var text = payload.text || preset.text || '';
 
+      ensureStyle();
       node.textContent = '';
       node.hidden = false;
       node.setAttribute('data-vr-state', state);
@@ -187,7 +222,7 @@
   }
 
   global.VRChainUI = {
-    version: '0.1.0',
+    version: '0.2.0',
     states: STATES.slice(),
     transitions: TRANSITIONS,
     create: create
