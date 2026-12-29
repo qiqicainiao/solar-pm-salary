@@ -847,13 +847,22 @@ async function quotaSignal(page) {
 
 // 结果判定用"新出现的结果文案"，避免把首屏已存在的大段文案（如再来一次横幅）当成结果；
 // 空的结果区在 baseline 里根本不可见（高度 0），所以必须用文本集合比对而不是下标。
-async function waitForResult(page, baselineZones, timeoutMs = 25000, baselineVideos = 0) {
+async function waitForResult(page, baselineZones, timeoutMs = 25000, baselineVideos = 0, resultSel = '', baselineText = '') {
   const t0 = Date.now();
   const baselineSet = new Set(baselineZones || []);
   let last = { len: 0, text: '', dialogs: [], zones: [], videos: 0 };
   let quota = '';
   let tick = 0;
   while (Date.now() - t0 < timeoutMs) {
+    // 契约优先：结果容器（experience.journey.result）出现非空且不同于基线的文本即算拿到结果
+    if (resultSel) {
+      const t = await page
+        .eval(`const el = document.querySelector(${JSON.stringify(resultSel)}); return el ? (el.innerText || '').trim() : '';`)
+        .catch(() => '');
+      if (t.length >= 20 && t !== baselineText) {
+        return { ok: true, ms: Date.now() - t0, len: t.length, text: t.slice(0, 240), zones: [], videos: 0, quota: '' };
+      }
+    }
     last = await resultSnapshot(page).catch(() => last);
     // 媒体产出（audiogram 这类"音频→视频"工具）：首屏没有 <video>，产出后才有
     if ((last.videos || 0) > baselineVideos) {
@@ -887,6 +896,26 @@ async function waitForResult(page, baselineZones, timeoutMs = 25000, baselineVid
  * chatgpt 的契约已写明 `async:true, async_budget_ms:60000`，探针却不看。只在 async=true 时放宽；
  * 读不到契约（站点仓库 / CI 没有套件目录）返回 0，调用方回落 25000，口径与改前一致。
  */
+/**
+ * 体验契约里的旅程选择器（`experience.journey.input/result`）。
+ *
+ * 2026-12-30（chatgpt U1.1）：站点契约已写明结果容器（`#results-root`），探针却用"任意新出现
+ * ≥60 字文本区块"猜，异步结果渲染在猜不到的区域里就判成"没结果"。读不到契约返回空串，行为不变。
+ */
+function journeyContract() {
+  try {
+    const j = kitReadJson(path.join(KIT_Q, 'shared', 'sites.meta.json'));
+    const entry = (j.sites || []).find((s) => s.site_id === siteId);
+    const journey = entry && entry.experience ? entry.experience.journey : null;
+    return {
+      input: journey && typeof journey.input === 'string' ? journey.input : '',
+      result: journey && typeof journey.result === 'string' ? journey.result : '',
+    };
+  } catch {
+    return { input: '', result: '' };
+  }
+}
+
 function asyncJourneyBudgetMs() {
   try {
     const j = kitReadJson(path.join(KIT_Q, 'shared', 'sites.meta.json'));
@@ -919,6 +948,12 @@ async function runJourney(page, { viewport = VIEWPORTS[2], shotPrefix = 'journey
   if (nav) await sleep(300);
   const baseline = await resultSnapshot(page).catch(() => ({ len: 0, zones: [] }));
   const liveStart = Date.now();
+  const contract = journeyContract();
+  const baselineText = contract.result
+    ? await page
+        .eval(`const el = document.querySelector(${JSON.stringify(contract.result)}); return el ? (el.innerText || '').trim() : '';`)
+        .catch(() => '')
+    : '';
 
   const fill = await fillInputs(page);
   if (!fill.filled) {
@@ -976,16 +1011,21 @@ async function runJourney(page, { viewport = VIEWPORTS[2], shotPrefix = 'journey
   const t0 = Date.now();
   const clicked = await activateSubmit(page, submit);
   // 有些工具是两段式：先"试用示例/载入样例"，再"生成/渲染"。第一段 10s 没结果就补点第二段主按钮。
-  let res = await waitForResult(page, baseline.zones || [], 10000, baseline.videos || 0);
+  // 异步站（契约 async_budget_ms）第一段直接用完整预算，不再 10s 就换手 ——
+  // 2026-12-30（chatgpt U1.1/U1.2）：10s 时按钮已变 Cancel，旧逻辑把 "Cancel" 当第二段点掉，
+  // 于是审计被取消、结果永远不出现（证据里出现两个 job_id 正是这两次提交）。
+  const firstWait = asyncJourneyBudgetMs() > 0 ? timeoutMs : Math.min(10000, timeoutMs);
+  let res = await waitForResult(page, baseline.zones || [], firstWait, baseline.videos || 0, contract.result, baselineText);
   let submitText = submit.text;
   if (!res.ok) {
     const second = await findSubmit(page);
-    if (second && !second.disabled && second.text !== submit.text) {
+    const secondIsStop = second ? /cancel|stop|abort/i.test(second.text) : false;
+    if (second && !second.disabled && second.text !== submit.text && !secondIsStop) {
       await activateSubmit(page, second);
       submitText = `${submit.text} → ${second.text}`;
-      res = await waitForResult(page, baseline.zones || [], Math.max(6000, timeoutMs - 10000), baseline.videos || 0);
+      res = await waitForResult(page, baseline.zones || [], Math.max(6000, timeoutMs - firstWait), baseline.videos || 0, contract.result, baselineText);
     } else {
-      res = await waitForResult(page, baseline.zones || [], Math.max(0, timeoutMs - 10000), baseline.videos || 0);
+      res = await waitForResult(page, baseline.zones || [], Math.max(0, timeoutMs - firstWait), baseline.videos || 0, contract.result, baselineText);
     }
   }
   const ms = Date.now() - t0;
@@ -1402,6 +1442,7 @@ runners['U1.6'] = async (page) => {
   await fillInputs(page);
   const submit4 = await findSubmit(page);
   const dupBefore = page.state.consoleErrors.length;
+  const dupRespBefore = (page.state.responses || []).length;
   if (submit4) {
     await activateSubmit(page, submit4);
     await sleep(400);
@@ -1410,14 +1451,24 @@ runners['U1.6'] = async (page) => {
   }
   await sleep(2000);
   const dupNewErrors = page.state.consoleErrors.slice(dupBefore);
-  // 第二次点击撞上额度上限（401/limit）不是"重复提交崩了"：这是额度态，单独记
+  // 第二次点击撞上额度/限流闸门不是"重复提交崩了"：这是额度态，单独记。
+  // 2026-12-30（takehome/youtube U1.6 假红）：Chrome 对网络失败只记
+  // `log.error: Failed to load resource: … status of 403`，文案里没有 quota 字样，
+  // 只按文案匹配会把「匿名日限耗尽 → 403」误判成应用异常。改为以网络面为准：
+  // 本次窗口内 /bff/<site>/check 回 401/402/403/429 即认定闸门拒绝。
+  const dupGateStatuses = (page.state.responses || [])
+    .slice(dupRespBefore)
+    .filter((r) => /\/bff\/[^/]+\/check/.test(r.url || '') && [401, 402, 403, 429].includes(r.status))
+    .map((r) => r.status);
   const dupQuotaOnly = dupNewErrors.length > 0
-    && dupNewErrors.every((e) => /401|quota|rate limit|limit reached|daily limit/i.test(String(e)));
+    && (dupGateStatuses.length > 0
+      ? dupNewErrors.every((e) => /Failed to load resource|401|402|403|429|quota|rate limit|limit reached|daily limit/i.test(String(e)))
+      : dupNewErrors.every((e) => /401|quota|rate limit|limit reached|daily limit/i.test(String(e))));
   items.push({
     name: '重复提交',
     ok: dupNewErrors.length === 0 || dupQuotaOnly,
     detail: dupQuotaOnly
-      ? '第二次点击被额度拦截（401/limit），未产生业务异常'
+      ? `第二次点击被额度/限流闸门拦截（${dupGateStatuses.length ? 'HTTP ' + [...new Set(dupGateStatuses)].join('/') : '401/limit'}），未产生业务异常`
       : dupNewErrors.length ? `新增异常 ${dupNewErrors.length} 条：${dupNewErrors[0]}` : '重复点击未产生新异常',
   });
 

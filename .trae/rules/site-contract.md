@@ -22,8 +22,8 @@ alwaysApply: true
 
 ## 事件集合
 
-- 前端只允许 `visit / run_start / run_done` 三个事件（其余由服务端产生，前端上报会被拒收）。
-- 埋点调用只允许 `VR.init / VR.run / VR.blocked / VR.setConsent`；不拼事件体。
+- 前端只允许 `visit / run_start / run_done` + 5 个侧证（`context_reused / export_clicked / compliance_signed / official_synced / batch_started`）；`signup / pay_start / pay_ok / sub_end` 由服务端产生，前端上报会被拒收。
+- 埋点调用只允许 `VR.init / VR.run / VR.blocked / VR.setConsent / VR.contextReused / VR.exported / VR.complianceSigned / VR.officialSynced / VR.batchStarted`；不拼事件体。
 - `props` 总量 ≤256 字节、单值 ≤32 字符；金额、原文、完整 URL、邮箱永不进事件。
 - 判定站必须保留 `result_viewed / correction_submitted / correction_confirmed / false_negative_flagged` 四类反馈信号与判定六字段。
 

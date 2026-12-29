@@ -475,6 +475,7 @@
       a.click();
       document.body.removeChild(a);
       setTimeout(() => URL.revokeObjectURL(url), 2000);
+      if (window.VR && typeof window.VR.exported === 'function') { window.VR.exported("solar-pm-salary"); }
       toast("CSV downloaded.", "success");
     } catch (e) {
       toast("Export failed in this browser.", "error");

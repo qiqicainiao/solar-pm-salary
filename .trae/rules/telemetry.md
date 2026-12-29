@@ -5,7 +5,7 @@ alwaysApply: true
 
 # frontend / telemetry
 
-## 唯一写法（SDK 3.2.0 三段式，2026-12-24 校正）
+## 唯一写法（SDK 3.3.0 三段式 + 5 个侧证动作，2026-12-30 校正）
 
 ```js
 VR.init({ siteId: '<site_id>' })                 // 或用 <script src="/bff/js/vr-<site_id>.js" data-vr-site="<site_id>">
@@ -17,11 +17,19 @@ h.ok()                                           // ③ 结果渲染完成：run
 h.fail('quota')                                  // ③' 失败分支：run_done（outcome=fail + error_code）
 
 VR.blocked('paywall')                            // 预检被拦：只发 run_start{plan_gate}，且**不要**再调 run()
+
+// 5 个侧证动作（EventSpec 1.2）：只在**真实动作成功那一刻**调，没有该动作就不写
+VR.contextReused('<site_id>')                    // 复用上次保存的对象/参数再运行
+VR.exported('<site_id>')                         // 导出/分享成功（文件下载完成、复制成功）
+VR.complianceSigned('<site_id>')                 // 签署/盖章完成
+VR.officialSynced('<site_id>')                   // 官方/第三方系统同步成功
+VR.batchStarted('<site_id>')                     // 批量任务真正启动（多对象/多文件）
 ```
 
 - 第一参 = 工具 id，第二参 = 输入类型（`text_short` / `text_long` / `file` / `url` / `audio` / `image` / `number`），**只记类型、绝不记内容**；第三参可选，只放 `quotaLeft` / `planGate` 快照。
 - `run()` 返回句柄：`submit()` 每次运行只允许调一次，`ok()` / `fail()` 二选一且只发一条。
 - 旧写法 `VR.run({ tool, tool_step: 'submit' })` **已废止**：SDK 3.2.0 起对象会被当成工具 id，结果是"工具为空 + 永不发 run_done"。telemetry-parity 只查 `VR.init/VR.run` 载体，查不出这类漂移，所以必须按本文件写。
+- 侧证动作**不接收任何内容字段**（只有 tool），参数可省略（缺省用 site_id）；SDK 内部已处理 consent，未同意时静默不发。同一动作只接一处，禁止为了凑数在没有该动作的站伪造调用——恒为 0 是设计口径。
 
 - 禁止在站点内出现事件名字符串字面量（如 `'run_done'`）与手写字段名。
 - 埋点失败一律静默，绝不阻塞主流程；网络请求只允许一个文件封装。
@@ -35,6 +43,11 @@ VR.blocked('paywall')                            // 预检被拦：只发 run_st
 | `run_done`（outcome=ok） | 结果成功，渲染完成后 | `h.ok()` |
 | `run_done`（outcome=fail） | 失败分支 | `h.fail(code)` |
 | `run_start`（plan_gate） | 预检被拦（额度/付费墙） | `VR.blocked(planGate)` |
+| `context_reused` | 复用上次对象/参数再运行 | `VR.contextReused(tool)` |
+| `export_clicked` | 导出/分享**成功** | `VR.exported(tool)` |
+| `compliance_signed` | 签署/盖章完成 | `VR.complianceSigned(tool)` |
+| `official_synced` | 官方系统同步成功 | `VR.officialSynced(tool)` |
+| `batch_started` | 批量任务启动 | `VR.batchStarted(tool)` |
 
 支付类信号（`pay_start / pay_ok`）只由服务端产生，前端**不得**上报。
 
