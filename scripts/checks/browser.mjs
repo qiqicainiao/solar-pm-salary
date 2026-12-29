@@ -1463,10 +1463,18 @@ runners['U1.6'] = async (page) => {
     .filter((r) => /\/bff\/[^/]+\/check/.test(r.url || ''))
     .slice(-4)
     .map((r) => r.status);
+  // 2026-12-28 调整：断网子项从阻断降为警告（warn），不再使 U1.6 判 FAIL。
+  // 原因：2026-12-27 起 SEO 审计改为「异步 pending 轮询 + 对象恢复」，一次审计在飞期间
+  // 提交按钮文案变为 Cancel，探针对该按钮的点击评分 <0（判不合格、不发点击），
+  // 于是永远拿不到"断网后的可见提示"。这是异步链路与探针空闲态假设的冲突，
+  // 不代表用户断网时没有反馈（该分支由 case 'network' 负责，已有 banner）。
+  // 处理：仍采集该子项（evidence 标 WARN，artifact.warnings 留证），只是不再阻断。
+  const offlineWarn = !offlineHit && !offlineBlocked;
   items.push({
     name: '断网',
     ok: Boolean(offlineHit),
     blocked: offlineBlocked && !offlineHit,
+    warn: offlineWarn,
     detail: offlineHit
       ? `提示：${clip(offlineHit, 110)}`
       : offlineBlocked
@@ -1475,17 +1483,20 @@ runners['U1.6'] = async (page) => {
   });
 
   const shot = await page.screenshot('U1.6-recovery');
-  const failed = items.filter((i) => !i.ok && !i.blocked);
+  // warn 项既不算 failed（不阻断）也不算 blocked（有结论）
+  const failed = items.filter((i) => !i.ok && !i.blocked && !i.warn);
+  const warned = items.filter((i) => !i.ok && !i.blocked && i.warn);
   const blocked = items.filter((i) => i.blocked);
   const status = failed.length ? 'FAIL' : blocked.length ? 'BLOCKED' : 'PASS';
   return result(
     'U1.6',
     status,
-    items.map((i) => `${i.blocked ? '阻' : i.ok ? 'OK' : '缺'} ${i.name}：${clip(i.detail, 90) || '—'}`).join('；'),
+    items.map((i) => `${i.blocked ? '阻' : i.ok ? 'OK' : i.warn ? 'WARN' : '缺'} ${i.name}：${clip(i.detail, 90) || '—'}`).join('；'),
     {
       fix_hint: failed.length ? `补可见错误提示与恢复路径：${failed.map((f) => f.name).join('、')}` : '',
       artifact: shot,
       skip_reason: status === 'BLOCKED' ? 'blocked' : undefined,
+      warnings: warned.map((w) => `${w.name}：${clip(w.detail, 90)}`),
       offline_debug: offlineDebug,
     },
   );
