@@ -106,4 +106,4 @@
 ## 7. 与判据的关系
 
 - 五层漏斗与五门声明的线上校验项为 **X1.6（留存埋点）**，口径=`sites:"*"`（含 `exempt` 站）：`exempt` 只查 L0–L4 字段齐全；`product`/`candidate` 另查 `productization.gates` 五门齐全，且 `product` 不得声明 `fail`。
-- X1.6 已实现（`shared/agent-kit/scripts/retention-instrumentation.mjs` + `vidrank-api/scripts/checks/x1_6_retention_instrumentation.php`），并已登记 `config/checks/registry.json` 为 `wired`。按 registry 口径，`verified` 需在 `.verify/checks/mutations.md` 留下 mutation 记录；未留记录前报告不得显示 PASS。
+- X1.6 已实现（`shared/agent-kit/scripts/retention-instrumentation.mjs` + `vidrank-api/scripts/checks/x1_6_retention_instrumentation.php`），`config/checks/registry.json` 自 **v1.18** 起为 `verified`（`mutation: required`）。mutation 记录见后端 `.verify/checks/mutations.md`（2026-12-30，M1–M5 五类破坏逐项判红、还原后九站 PASS）；未留记录前不得把该判据写 `verified`。
