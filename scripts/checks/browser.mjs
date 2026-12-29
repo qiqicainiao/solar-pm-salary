@@ -664,7 +664,11 @@ async function findSubmit(page) {
       let s = 0;
       if (el.type === 'submit') s += 3;
       // 主按钮必须是"动作"：generate/run/check/… 是加分的动作词
-      if (/generate|render|create|run|check|analy|compare|scan|start|submit|build|convert|go\\b/.test(t)) s += 5;
+      if (/generate|render|create|run|check|analy|compare|scan|start|submit|build|convert|track|get started|begin|go\\b/.test(t)) s += 5;
+      // 2026-12-30（dqf U1.1/U1.2 假红）：空态引导按钮「Add your first driver」没有动作词时得 0 分，
+      // 会被「Recheck now」（命中 check +5）抢走 —— 但零记录时"复检"必然被产品正确拒绝（dqf 原文：
+      // Recheck needs at least one saved driver）。首件/引导类按钮才是真主行动。
+      if (/\\badd\\b|add your|first|get started/i.test(t)) s += 5;
       if (el.closest('form')) s += 2;
       if (/cancel|reset|close|sign in|log in|login|pricing|upgrade|remove|delete/i.test(t)) s -= 6;
       // 2026-12-19：配置类按钮（Save current colors / preset / theme / font）曾在 audiogram 被当成主按钮，
@@ -877,10 +881,30 @@ async function waitForResult(page, baselineZones, timeoutMs = 25000, baselineVid
 }
 
 /**
+ * 异步站的等待预算：取自体验契约 `experience.journey.async_budget_ms`（shared/sites.meta.json）。
+ *
+ * 2026-12-30（chatgpt U1.1/U1.2）：固定 25s 会把"任务已受理、结果 30–60s 才回"读成"没有结果"——
+ * chatgpt 的契约已写明 `async:true, async_budget_ms:60000`，探针却不看。只在 async=true 时放宽；
+ * 读不到契约（站点仓库 / CI 没有套件目录）返回 0，调用方回落 25000，口径与改前一致。
+ */
+function asyncJourneyBudgetMs() {
+  try {
+    const j = kitReadJson(path.join(KIT_Q, 'shared', 'sites.meta.json'));
+    const entry = (j.sites || []).find((s) => s.site_id === siteId);
+    const journey = entry && entry.experience ? entry.experience.journey : null;
+    if (!journey || journey.async !== true) return 0;
+    const ms = Number(journey.async_budget_ms) || 0;
+    return ms >= 5000 ? Math.min(ms, 120000) : 0;
+  } catch {
+    return 0;
+  }
+}
+
+/**
  * 主旅程：打开首页 → 填表单 → 点主按钮 → 等结果。
  * 返回：{ok, ms, steps, filled, submitText, resultText, dialogs, errors, shot}
  */
-async function runJourney(page, { viewport = VIEWPORTS[2], shotPrefix = 'journey', timeoutMs = Number(process.env.SITE_CHECK_RESULT_TIMEOUT_MS) || 25000 } = {}) {
+async function runJourney(page, { viewport = VIEWPORTS[2], shotPrefix = 'journey', timeoutMs = Number(process.env.SITE_CHECK_RESULT_TIMEOUT_MS) || asyncJourneyBudgetMs() || 25000 } = {}) {
   await page.viewport(viewport);
   await page.goto(origin);
   // 2026-12-20（youtube-tag U1.1 假红）：只等 300ms 时 Astro 岛的 click 处理还没绑上，
@@ -1025,7 +1049,7 @@ runners['U1.1'] = async (page) => {
     return result(
       'U1.1',
       'FAIL',
-      `主旅程未产出结果：填了 ${j.fill.filled} 个输入、点「${j.submitText}」后 25s 内结果区没有变化；弹窗=${(j.dialogs || []).join(' | ') || '无'}；consent=${j.consent || '无'}；console error ${j.errors.length} 条；业务接口=${(j.api || []).join(', ') || '未发请求'}`,
+      `主旅程未产出结果：填了 ${j.fill.filled} 个输入、点「${j.submitText}」后 ${Math.round((j.ms || 0) / 1000)}s 内结果区没有变化；弹窗=${(j.dialogs || []).join(' | ') || '无'}；consent=${j.consent || '无'}；console error ${j.errors.length} 条；业务接口=${(j.api || []).join(', ') || '未发请求'}`,
       { fix_hint: '逐步排查提交后是否报错/被登录拦截/结果区未渲染', artifact: j.shot },
     );
   }
@@ -1523,9 +1547,11 @@ runners['U1.7'] = async (page) => {
       .map((el) => (el.innerText || '').trim())
       .filter((t) => t && paywallish.test(t) && !/cookie|consent|privacy|analytics|page-visit/i.test(t))
       .map((t) => t.slice(0, 120));
-    const submit = [...document.querySelectorAll('form button[type=submit], button[type=submit]')].filter(visible);
-    return { gate, submitVisible: submit.length, submitText: submit[0] ? (submit[0].textContent || '').trim().slice(0, 30) : '' };
+    // 2026-12-30（dqf U1.7 假红）：原来只数 button[type=submit]，而 React 岛的站点（dqf 全站）
+    // 动作按钮一律 type=button → 恒 0 个被读成"首屏即拦截"。主行动改用与 U1.1 同一把尺子（findSubmit）。
+    return { gate };
   `);
+  const primary = await findSubmit(page);
   const j = await runJourney(page, { shotPrefix: 'U1.7' });
   if (!j.ok && j.quota) {
     return result('U1.7', 'BLOCKED', `无法判定付费时机：页面出现「${clip(j.quota, 120)}」，主旅程被额度态阻断`, {
@@ -1545,12 +1571,12 @@ runners['U1.7'] = async (page) => {
       .filter(Boolean);
     return gate;
   `);
-  const blockedUpfront = initial.gate.length > 0 || initial.submitVisible === 0;
+  const blockedUpfront = initial.gate.length > 0 || !primary;
   const pass = !blockedUpfront && j.ok;
   const evidence = blockedUpfront
-    ? `首屏即拦截：付费墙/弹窗「${clip(initial.gate.join(' | '), 160)}」；可用提交按钮 ${initial.submitVisible} 个`
+    ? `首屏即拦截：付费墙/弹窗「${clip(initial.gate.join(' | '), 160)}」；首屏主行动 ${primary ? '「' + clip(primary.text, 40) + '」' : '未解析到'}`
     : j.ok
-      ? `首屏可提交「${initial.submitText || j.submitText}」且无付费墙遮挡；拿到结果后付费墙元素 ${after.length} 个${after.length ? `：${clip(after[0], 80)}` : ''}`
+      ? `首屏可提交「${primary.text || j.submitText}」且无付费墙遮挡；拿到结果后付费墙元素 ${after.length} 个${after.length ? `：${clip(after[0], 80)}` : ''}`
       : `首屏可提交，但主旅程未拿到价值（结果未出现），无法判定付费时机；付费墙元素 ${after.length} 个`;
   return result('U1.7', pass ? 'PASS' : 'FAIL', evidence, {
     fix_hint: pass ? '' : '付费墙必须出现在价值交付之后；首屏不得用弹窗挡住提交按钮',

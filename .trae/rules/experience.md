@@ -5,6 +5,8 @@ alwaysApply: true
 
 # frontend / experience
 
+> 选型与分级标准（门 0 封装抗复刻 + 门 1–4 留存准入、五层漏斗 L0–L4、`product/candidate/exempt` 分级）见同目录 `site-selection.md`。`experience.metrics` 必须按该文件的五层漏斗填写：`exempt` 站可以不改功能，但**同样不得省略 L2 回访与 L3 沉淀指标**。
+
 ## 唯一来源
 
 - 体验声明只写 `shared/sites.meta.json#experience`，禁止站点内新增 `experience*.json`。
