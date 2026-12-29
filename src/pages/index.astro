@@ -108,6 +108,7 @@ const jsonLd = `
   <link rel="stylesheet" href="/assets/css/base.css?v=2.0.0">
   <link rel="stylesheet" href="/assets/css/solar-pm-salary.css?v=2.3.3">
   <script is:inline src="/bff/js/vr-solar-pm-salary.js?v=3.2.0" data-vr-site="solar-pm-salary" defer></script>
+  <script is:inline src="/assets/js/chain-ui.js?v=0.1.0" defer></script>
 
   <!-- JSON-LD -->
   <script type="application/ld+json" set:html={jsonLd}></script>
@@ -185,6 +186,9 @@ const jsonLd = `
 
       <!-- Free quota: used/remaining come from the server; never adjust them client-side. -->
       <p class="quota-line" id="quota-line" hidden></p>
+
+      <!-- 链体验状态宿主：异常/空/额度/阻塞态统一由 chain-ui 渲染，避免多套错误卡并存 -->
+      <div id="vr-state-host" class="vr-state-host" hidden></div>
 
       <section class="results-section" id="results" aria-live="polite" aria-label="Salary results"></section>
       <section class="results-section" id="paywall" aria-live="polite" aria-label="Upgrade options"></section>

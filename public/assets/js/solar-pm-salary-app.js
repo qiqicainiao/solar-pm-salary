@@ -765,6 +765,7 @@
     hideResults();
     setView("loading");
     setLoading(true);
+    setUIState("running", { render: false });
 
     API.postCheck({
       state: apiStateCode(f),
@@ -838,6 +839,66 @@
     });
   }
 
+  // ── 链体验状态机（shared/agent-kit/chain-ui）──────────────────────────────
+  // 单一状态源：所有可见异常/空/额度/阻塞态都由它渲染；缺失时全部退回原实现。
+  var chainUI = null;
+
+  function initChainUI() {
+    if (!window.VRChainUI || typeof window.VRChainUI.create !== "function") return;
+    chainUI = window.VRChainUI.create({
+      host: "#vr-state-host",
+      onAction: function (action) {
+        if (action === "retry") {
+          var form = document.getElementById("salary-form");
+          if (form) form.requestSubmit();
+          return;
+        }
+        if (action === "upgrade") {
+          openPaywall();
+          return;
+        }
+        if (action === "signin") {
+          window.location.href = "/account";
+          return;
+        }
+        if (action === "change") {
+          var trigger = document.getElementById("cselect-state-trigger");
+          if (trigger) trigger.focus();
+          return;
+        }
+        if (action === "national") {
+          var trigger2 = document.getElementById("cselect-state-trigger");
+          if (trigger2) trigger2.focus();
+          toast("Pick the national benchmark in State.", "info");
+        }
+      }
+    });
+  }
+
+  // 付费墙只走 entitlement.next_action：能挂就挂，挂不上才跳定价页。
+  function openPaywall() {
+    var box = document.getElementById("paywall");
+    if (window.SolarAccount && typeof window.SolarAccount.showPaywall === "function" && box) {
+      showPaywallMount();
+      window.SolarAccount.showPaywall(box);
+      if (box.scrollIntoView) box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      return;
+    }
+    window.location.href = "/pricing";
+  }
+
+  function setUIState(next, payload) {
+    if (!chainUI) return;
+    chainUI.set(next, payload);
+  }
+
+  function errorStateActions(stateName, canRetry) {
+    if (stateName === "quota") return [{ label: "Upgrade to Pro", action: "upgrade", primary: true }];
+    if (stateName === "blocked") return [{ label: "Sign in", action: "signin", primary: true }];
+    if (canRetry) return [{ label: "Try again", action: "retry" }];
+    return [];
+  }
+
   function renderResults(resp, f) {
     const data = resp.data || {};
     state.currentRawData = data;
@@ -860,6 +921,7 @@
     appendSolarHistory(f, item);
     notifyResultSubscribers();
     setView("success");
+    setUIState("result", { render: false });
 
     const rangeCard = document.createElement("section");
     rangeCard.className = "range-card";
@@ -891,15 +953,28 @@
     const actions = document.createElement("div");
     actions.className = "result-actions";
     const disabled = state.isMock ? ' disabled aria-disabled="true" title="Unavailable for local mock data"' : "";
+    // 结果页只允许一个主行动：升级。反馈与导出降级为文字工具，不抢主路径。
     actions.innerHTML =
-      '<button type="button" class="action-btn confirm" id="btn-confirm"' + disabled + '>This looks right</button>' +
-      '<button type="button" class="action-btn correct" id="btn-correct"' + disabled + '>Salary needs correction</button>' +
-      '<button type="button" class="action-btn missing" id="btn-missing"' + disabled + '>Something else is off</button>' +
-      '<button type="button" class="action-btn util" id="btn-copy-result">Copy result</button>' +
-      '<button type="button" class="action-btn util" id="btn-export-csv">Export CSV</button>';
+      '<div class="result-next">' +
+        '<div class="result-next-copy">' +
+          '<p class="result-next-title">Need another state?</p>' +
+          '<p class="result-next-note">Pro adds every state, metro-level bands and CSV export.</p>' +
+        '</div>' +
+        '<button type="button" class="btn btn-primary" id="btn-upgrade">Upgrade to Pro</button>' +
+      '</div>' +
+      '<div class="result-tools">' +
+        '<button type="button" class="tool-link" id="btn-copy-result">Copy result</button>' +
+        '<button type="button" class="tool-link" id="btn-export-csv">Export CSV</button>' +
+        '<button type="button" class="tool-link" id="btn-confirm"' + disabled + '>Looks right</button>' +
+        '<button type="button" class="tool-link" id="btn-correct"' + disabled + '>Correct salary</button>' +
+        '<button type="button" class="tool-link" id="btn-missing"' + disabled + '>Something missing</button>' +
+      '</div>';
     resultsEl.appendChild(actions);
     markExport(["btn-copy-result", "btn-export-csv"]);
     applyCaps();
+
+    const upgradeBtn = document.getElementById("btn-upgrade");
+    if (upgradeBtn) upgradeBtn.addEventListener("click", () => openPaywall());
 
     // 复制/导出不依赖后端归因，mock 模式下也照常可用（方便本地验收）。
     const copyBtn = document.getElementById("btn-copy-result");
@@ -1101,9 +1176,11 @@
     let title = "Something went wrong";
     let message = "The salary check could not be completed. Please try again.";
     let canRetry = true;
+    let stateName = "failed";
 
     if (resp.http === 429 || errCode === "RATE_LIMITED") {
       setView("rate_limited");
+      stateName = "rate_limit";
       title = "Too many requests";
       message = "You can retry when the countdown ends.";
       canRetry = false;
@@ -1122,6 +1199,7 @@
       // 与"额度用尽"分开：这里是**网络**被限（共享出口或有人在刷），登录即可继续。
       // 合并成一个付费墙就是骗人 —— 用户会以为自己用完了 3 次，其实一次都没用。
       setView("quota_blocked");
+      stateName = "blocked";
       title = "Free checks from this network are paused";
       message = "Sign in to use your own free checks.";
       canRetry = false;
@@ -1130,12 +1208,14 @@
         if (box) {
           showResults();
           window.SolarAccount.showNetworkCap(box, resp.data && resp.data.cap_info);
+          setUIState("blocked", { render: false });
           toast("Network limit reached — sign in to keep going.", "error");
           return; // 不走通用错误卡
         }
       }
     } else if (resp.http === 403 || errCode === "QUOTA_BLOCKED") {
       setView("quota_blocked");
+      stateName = "quota";
       // 额度用尽不是"故障"，是商业边界：给付费墙，不给"稍后重试"。
       // 重试按钮在这里是骗人的 —— 再点一百次也不会通过，只会让人更烦。
       const quota = resp.quota_info || (resp.data && resp.data.quota_info) || null;
@@ -1146,6 +1226,7 @@
           if (box) {
             showPaywallMount();
             window.SolarAccount.showPaywall(box);
+            setUIState("paywall", { render: false });
             toast("Daily free limit reached.", "error");
             return; // 不走通用错误卡
           }
@@ -1164,7 +1245,7 @@
       if (errCode === "RENDER_ERROR") message = "The response was received but could not be rendered. Please retry.";
     }
 
-    showErrorState(title, message, canRetry);
+    showErrorState(title, message, canRetry, stateName);
     const trace = resp.trace_id ? " Ref " + String(resp.trace_id).slice(-6) : "";
     toast(message + trace, "error");
   }
@@ -1172,6 +1253,16 @@
   function showEmptyState() {
     const resultsEl = document.getElementById("results");
     resultsEl.innerHTML = "";
+    if (chainUI) {
+      setUIState("empty", {
+        actions: [
+          { label: "National benchmark", action: "national" },
+          { label: "Change selections", action: "change" }
+        ]
+      });
+      hideResults();
+      return;
+    }
     const card = document.createElement("div");
     card.className = "range-card";
     card.setAttribute("role", "status");
@@ -1189,7 +1280,17 @@
     showResults();
   }
 
-  function showErrorState(titleText, messageText, canRetry) {
+  function showErrorState(titleText, messageText, canRetry, stateName) {
+    if (chainUI && stateName) {
+      setUIState(stateName, {
+        title: titleText,
+        text: messageText,
+        actions: errorStateActions(stateName, canRetry),
+        render: stateName !== "rate_limit"
+      });
+      hideResults();
+      return;
+    }
     const resultsEl = document.getElementById("results");
     const card = document.createElement("div");
     card.className = "range-card";
@@ -1277,6 +1378,7 @@
   }
 
   window.addEventListener("load", () => {
+    initChainUI();
     fillFormOptions();
     initPrefill();
     initCertChips();
