@@ -2,7 +2,7 @@
 
 > 本站是 VidRank 生态前端站点：`site_id = solar-pm-salary`，线上域名 `solarpmlab.com`。
 > **后端是契约权威，前端只消费契约。** 任何字段/事件/路径不一致 → 联调必失败。
-> 构建：Astro `build.format = file`（无后缀 URL）；产物 `dist\`；托管 Cloudflare Pages，**直传（ad_hoc）**，不走 GitHub 自动构建。
+> 构建：Astro `build.format = file`（无后缀 URL）；产物 `dist\`；托管 Cloudflare Pages，**Git 集成（GitHub `main`）**：`npm run build` → `dist`。GitHub App 未授权本仓库时用 Deploy Hook 触发同一 Git 构建（2026-12-30 校正：此前"直传"仅是部署 trigger 类型）。
 
 ## 一、开工前读三份文件（按顺序）
 
@@ -41,7 +41,7 @@ npm run build      # astro build && copy-functions && emit-csp-hashes
 & 'D:\phpstudy_pro\Extensions\php\php8.2.9nts\php.exe' ..\..\vidrank-api\scripts\contract-check.php --site=solar-pm-salary --base=https://solarpmlab.com --events=page_view,check_started
 ```
 
-产物 `dist\` 直传 Cloudflare Pages；发布后必须 `curl.exe` 比对线上正文并做真实浏览器复测。
+产物 `dist\` 由 Cloudflare Pages Git 构建（`npm run build`）产出；发布后必须 `curl.exe` 比对线上正文并做真实浏览器复测。
 
 ## 四、禁止
 

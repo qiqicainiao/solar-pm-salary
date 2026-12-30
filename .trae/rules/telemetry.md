@@ -5,7 +5,7 @@ alwaysApply: true
 
 # frontend / telemetry
 
-## 唯一写法（SDK 3.3.0 三段式 + 5 个侧证动作，2026-12-30 校正）
+## 唯一写法（SDK 3.4.0 三段式 + 6 个侧证动作，2026-12-30 校正）
 
 ```js
 VR.init({ siteId: '<site_id>' })                 // 或用 <script src="/bff/js/vr-<site_id>.js" data-vr-site="<site_id>">
@@ -18,12 +18,13 @@ h.fail('quota')                                  // ③' 失败分支：run_done
 
 VR.blocked('paywall')                            // 预检被拦：只发 run_start{plan_gate}，且**不要**再调 run()
 
-// 5 个侧证动作（EventSpec 1.2）：只在**真实动作成功那一刻**调，没有该动作就不写
+// 6 个侧证动作（EventSpec 1.2 / 1.3）：只在**真实动作成功那一刻**调，没有该动作就不写
 VR.contextReused('<site_id>')                    // 复用上次保存的对象/参数再运行
 VR.exported('<site_id>')                         // 导出/分享成功（文件下载完成、复制成功）
 VR.complianceSigned('<site_id>')                 // 签署/盖章完成
 VR.officialSynced('<site_id>')                   // 官方/第三方系统同步成功
 VR.batchStarted('<site_id>')                     // 批量任务真正启动（多对象/多文件）
+VR.notifySubscribed('<site_id>')                 // 提醒/预约订阅**落库成功**（返回 created 或 reactivated）
 ```
 
 - 第一参 = 工具 id，第二参 = 输入类型（`text_short` / `text_long` / `file` / `url` / `audio` / `image` / `number`），**只记类型、绝不记内容**；第三参可选，只放 `quotaLeft` / `planGate` 快照。
@@ -48,6 +49,7 @@ VR.batchStarted('<site_id>')                     // 批量任务真正启动（�
 | `compliance_signed` | 签署/盖章完成 | `VR.complianceSigned(tool)` |
 | `official_synced` | 官方系统同步成功 | `VR.officialSynced(tool)` |
 | `batch_started` | 批量任务启动 | `VR.batchStarted(tool)` |
+| `notify_subscribed` | 通知订阅落库成功（新建/重新激活） | `VR.notifySubscribed(tool)` |
 
 支付类信号（`pay_start / pay_ok`）只由服务端产生，前端**不得**上报。
 

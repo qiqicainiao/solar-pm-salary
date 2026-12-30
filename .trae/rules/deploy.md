@@ -10,9 +10,11 @@ alwaysApply: true
 | 站点 | 托管 | 发布方式 |
 |---|---|---|
 | li-resume-check / audiogram-gen / chatgpt-seo-audit | Cloudflare Pages | GitHub push 自动构建 |
-| dqf-tracker / solar-pm-salary / gdpr-dpa-saas | Cloudflare Pages | 直传（`ad_hoc`） |
+| dqf-tracker / solar-pm-salary / gdpr-dpa-saas | Cloudflare Pages | **Git 集成（GitHub `main`）**；GitHub App 未授权该仓库时用 **Deploy Hook** 触发同一套 Git 构建（`npm run build` → `dist`） |
 | daikuan / takehome-pay | 阿里云 nginx | 服务器 `git pull` |
 | youtube-tag | 香港 nginx | 服务器 `git pull` |
+
+> 2026-12-30 校正：三个 CF Pages 项目的 `source.type` 一直是 `github`（owner `qiqicainiao`、`production_branch=main`、`build=npm run build`、`out=dist`），此前"直传"只是**最近一次部署的 trigger 类型**（`ad_hoc`），不是项目类型。push 不触发构建的真因是 Cloudflare Pages GitHub App 未授权这三个仓库；修复前用 Deploy Hook 触发同一 Git 构建，修复后 push 自动构建。
 
 ## 红线
 
